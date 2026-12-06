@@ -25,3 +25,18 @@
 - OpenCode: ejecuta `opencode pair` (o `opencode web` en v1) y pega la URL en "Abrir panel de la interfaz".
 
 Nota: el navegador no puede abrir un terminal ni instalar programas por sí solo; por eso existe el puente local.
+
+## Primer inicio (onboarding obligatorio)
+
+Al abrir FrontIDE aparece una tarjeta que exige completar:
+
+1. Aceptar los **Términos de uso**.
+2. **Instalar la app** (PWA) o abrirla con `Iniciar-FrontIDE.bat` en `http://127.0.0.1` (bloqueo estricto verificado).
+3. **Permitir el terminal** (se guarda en el navegador).
+
+Desde esa tarjeta también puedes **enviar un error u opinión**; se abre tu cliente de correo. Configura el destinatario en la constante `FEEDBACK_EMAIL` dentro de `index.html`.
+
+## API Keys
+
+El panel **API Keys** está separado de **Agentes** y del **Conector MCP**. Las claves se cifran con AES-256 en tu navegador y no se envían a ningún servidor.
+

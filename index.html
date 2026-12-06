@@ -11,8 +11,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/xterm/5.3.0/xterm.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xterm/5.3.0/xterm.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xterm-addon-fit/0.8.0/xterm-addon-fit.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xterm/5.3.0/xterm.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js';document.head.appendChild(s);"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xterm-addon-fit/0.8.0/xterm-addon-fit.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js';document.head.appendChild(s);"></script>
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <!-- JSZip -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -143,6 +143,10 @@
 
     <!-- Derecha: Controles Live Server -->
     <div class="flex items-center gap-2">
+      <button id="btn-show-terms" title="Ver términos de uso" class="flex items-center gap-1 px-2 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline">Términos</span>
+      </button>
       <div class="relative group flex items-center">
         <button id="btn-live-info" class="p-1 text-[#858585] hover:text-white rounded" title="Información técnica del Live Server en navegador">
           <i data-lucide="info" class="w-4 h-4"></i>
@@ -186,17 +190,13 @@
         <i data-lucide="terminal-square" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Prompts</span>
       </button>
-      <button data-panel="csstools" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Herramientas CSS">
-        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
-        <span class="text-[9px] mt-0.5">CSS Tools</span>
-      </button>
-      <button data-panel="components" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Biblioteca de Componentes">
-        <i data-lucide="blocks" class="w-5 h-5"></i>
-        <span class="text-[9px] mt-0.5">UI Blocks</span>
-      </button>
       <button data-panel="agents" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Agentes IA (OpenCode / Copilot / Ollama)">
         <i data-lucide="bot" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Agentes</span>
+      </button>
+      <button data-panel="apikeys" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="API Keys (Cifradas)">
+        <i data-lucide="key-round" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">API Keys</span>
       </button>
       <button data-panel="skills" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Mis Skills">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -205,6 +205,10 @@
       <button data-panel="extensions" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Extensiones del Editor">
         <i data-lucide="puzzle" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Ext.</span>
+      </button>
+      <button data-panel="history" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Historial y Recuperación">
+        <i data-lucide="history" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">Historial</span>
       </button>
       <button id="btn-activity-download" class="mt-auto w-12 h-11 flex flex-col items-center justify-center text-sky-400 hover:text-white transition" title="Descargar o instalar FrontIDE">
         <i data-lucide="download" class="w-5 h-5"></i>
@@ -265,38 +269,6 @@
         </div>
       </div>
 
-      <!-- VISTA 3: HERRAMIENTAS CSS -->
-      <div id="panel-csstools" class="sidebar-view hidden flex flex-col h-full">
-        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Herramientas CSS</span>
-        </div>
-
-        <!-- Sub-tabs CSS -->
-        <div class="grid grid-cols-4 border-b border-[#3e3e42] bg-[#202021] text-[11px] shrink-0">
-          <button data-csstab="colors" class="css-subtab py-1.5 text-center border-b-2 border-[#007acc] text-white font-medium">Color</button>
-          <button data-csstab="shadow" class="css-subtab py-1.5 text-center border-b-2 border-transparent text-[#858585] hover:text-white">Sombra</button>
-          <button data-csstab="flex" class="css-subtab py-1.5 text-center border-b-2 border-transparent text-[#858585] hover:text-white">Flexbox</button>
-          <button data-csstab="grid" class="css-subtab py-1.5 text-center border-b-2 border-transparent text-[#858585] hover:text-white">Grid</button>
-        </div>
-
-        <div id="csstools-body" class="flex-1 overflow-y-auto p-3 space-y-3">
-          <!-- Contenido dinámico de herramientas CSS -->
-        </div>
-      </div>
-
-      <!-- VISTA 4: BIBLIOTECA DE COMPONENTES -->
-      <div id="panel-components" class="sidebar-view hidden flex flex-col h-full">
-        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Componentes UI</span>
-        </div>
-        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] shrink-0">
-          <input id="comp-search-input" type="text" placeholder="Filtrar componentes..." class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none focus:border-[#007acc]" />
-        </div>
-        <div id="component-list-container" class="flex-1 overflow-y-auto p-2 space-y-2">
-          <!-- Catálogo de componentes -->
-        </div>
-      </div>
-
       <!-- VISTA 5: AGENTES IA -->
       <div id="panel-agents" class="sidebar-view hidden flex flex-col h-full">
         <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center shrink-0"><span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Agentes IA locales</span></div>
@@ -318,17 +290,29 @@
           </form>
           <div id="agent-tasks-list" class="space-y-1 text-[11px]"></div>
         </div>
-        <div class="border-t border-[#3e3e42] bg-[#202021] p-2 space-y-2 shrink-0 max-h-48 overflow-y-auto">
+        <div class="border-t border-[#3e3e42] bg-[#202021] p-2 space-y-1.5 shrink-0 max-h-40 overflow-y-auto">
           <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i> API Keys (Cifradas)</span>
-            <div class="flex items-center gap-1">
-              <button id="btn-upload-apikeys" title="Subir archivo .env, .json o .txt" class="px-1.5 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[10px]">Subir</button>
-              <button id="btn-add-apikey" class="px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">+ Agregar</button>
-              <input id="apikey-file-input" type="file" accept=".env,.txt,.json" class="hidden" />
-            </div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5 text-sky-400"></i> Conector MCP</span>
+            <button id="btn-add-mcp" class="px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">+ MCP</button>
           </div>
-          <div id="apikeys-list" class="space-y-1.5 text-[11px]"></div>
+          <div id="mcp-list" class="space-y-1 text-[11px]"></div>
         </div>
+      </div>
+
+      <!-- VISTA: API KEYS (SEPARADO DE AGENTES Y MCP) -->
+      <div id="panel-apikeys" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i> API Keys (Cifradas)</span>
+          <div class="flex items-center gap-1">
+            <button id="btn-upload-apikeys" title="Subir archivo .env, .json o .txt" class="px-1.5 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[10px]">Subir</button>
+            <button id="btn-add-apikey" class="px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">+ Agregar</button>
+            <input id="apikey-file-input" type="file" accept=".env,.txt,.json" class="hidden" />
+          </div>
+        </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] shrink-0">
+          <p class="text-[10px] text-[#858585] leading-relaxed">Se cifran con AES-256 en tu navegador. No se envían a ningún servidor.</p>
+        </div>
+        <div id="apikeys-list" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-[11px]"></div>
       </div>
 
       <!-- VISTA 6: SKILLS -->
@@ -336,13 +320,17 @@
         <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Mis Skills</span>
           <div class="flex items-center gap-1">
-            <button id="btn-upload-skill" title="Subir archivo (.md, README.md, .txt)" class="flex items-center gap-1 px-2 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">
-              <i data-lucide="upload" class="w-3 h-3"></i> Subir
+            <button id="btn-upload-skill" title="Subir archivo (.md, README.md, .txt)" class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">
+              <i data-lucide="upload" class="w-3 h-3"></i> Archivo
             </button>
-            <button id="btn-add-skill" class="flex items-center gap-1 px-2 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px]">
+            <button id="btn-upload-skill-folder" title="Subir carpeta completa con skills" class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">
+              <i data-lucide="folder-up" class="w-3 h-3"></i> Carpeta
+            </button>
+            <button id="btn-add-skill" class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px]">
               <i data-lucide="plus" class="w-3 h-3"></i> Nueva
             </button>
             <input id="skill-file-input" type="file" accept=".md,.txt,.markdown" multiple class="hidden" />
+            <input id="skill-folder-input" type="file" webkitdirectory directory multiple class="hidden" />
           </div>
         </div>
         <div class="p-2 border-b border-[#3e3e42] bg-[#202021] shrink-0">
@@ -361,6 +349,23 @@
           <input id="ext-search-input" type="text" placeholder="Buscar extensión..." class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none focus:border-[#007acc]" />
         </div>
         <div id="ext-list-container" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+
+      <!-- VISTA 8: HISTORIAL DE VERSIONES Y PAPELERA -->
+      <div id="panel-history" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Historial / Recuperar</span>
+          <button id="btn-clear-history" class="px-1.5 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[10px]">Vaciar</button>
+        </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] space-y-1.5 shrink-0">
+          <input id="history-search-input" type="text" placeholder="Buscar archivo..." class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none focus:border-[#007acc]" />
+          <select id="history-filter" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none">
+            <option value="all">Todas las versiones</option>
+            <option value="eliminado">Solo eliminados (Papelera)</option>
+            <option value="active">Solo archivo abierto</option>
+          </select>
+        </div>
+        <div id="history-list-container" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
       </div>
 
     </aside>
@@ -391,7 +396,8 @@
             <p>Selecciona o crea un archivo en el explorador para editar</p>
           </div>
         </div>
-        <div id="term-pane" class="hidden h-60 shrink-0 flex flex-col border-t-4 border-[#3e3e42] bg-[#1e1e1e]">
+        <div id="resizer-term" class="hidden resizer-y"></div>
+        <div id="term-pane" class="hidden h-60 shrink-0 flex flex-col bg-[#1e1e1e]">
           <div class="h-8 px-2 bg-[#252526] border-b border-[#3e3e42] flex items-center gap-2 shrink-0 text-[11px]">
             <span class="font-semibold uppercase tracking-wider text-[#bbbbbb]">Terminal</span>
             <span id="term-state" class="px-1.5 rounded bg-[#3c3c3c] text-amber-300">desconectado</span>
@@ -400,17 +406,18 @@
             <button id="term-check-tools" title="Ver herramientas instaladas (Node, Python, Git, Ollama)" class="px-2 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white">Estado</button>
             <button id="term-install-git" title="Instalar Git en tu computadora" class="px-2 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white">Instalar Git</button>
             <button id="term-clear" title="Limpiar terminal" class="px-2 py-0.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white">Limpiar</button>
-            <button id="term-close" class="ml-auto p-1 text-[#858585] hover:text-white" title="Cerrar"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            <button id="term-expand" class="ml-auto p-1 text-[#858585] hover:text-white" title="Expandir / restaurar terminal"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i></button>
+            <button id="term-close" class="p-1 text-[#858585] hover:text-white" title="Cerrar"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
           <div id="term-xterm" class="flex-1 min-h-0 p-1 overflow-hidden"></div>
         </div>
       </section>
 
       <!-- RESIZER EDITOR <-> PREVIEW -->
-      <div id="resizer-preview" class="resizer-x"></div>
+      <div id="resizer-preview" class="hidden resizer-x"></div>
 
       <!-- COLUMNA DERECHA: VISTA PREVIA + CONSOLA -->
-      <section id="right-pane" class="relative w-[45%] min-w-[280px] flex flex-col h-full bg-[#1e1e1e] overflow-hidden">
+      <section id="right-pane" class="hidden relative w-[45%] min-w-[280px] flex flex-col h-full bg-[#1e1e1e] overflow-hidden">
 
         <div id="agent-ui" class="hidden  absolute inset-0 z-30 bg-[#1e1e1e] flex flex-col">
           <div class="h-9 px-2 bg-[#252526] border-b border-[#3e3e42] flex items-center gap-2 shrink-0 text-[11px]">
@@ -506,6 +513,56 @@
         </div>
 
       </section>
+    </div>
+  </div>
+
+  <!-- TARJETA DE BIENVENIDA / ONBOARDING OBLIGATORIO -->
+  <div id="welcome-gate" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
+    <div class="bg-[#252526] border border-[#454545] rounded-md w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-4 py-3 bg-[#2d2d2d] border-b border-[#3e3e42] flex items-center gap-2">
+        <img src="favicon.ico" alt="FrontIDE" class="w-5 h-5 rounded" />
+        <h3 class="text-sm font-semibold text-white">Bienvenido a FrontIDE</h3>
+      </div>
+      <div class="p-4 space-y-4 text-xs overflow-y-auto">
+        <p class="text-[#cccccc] leading-relaxed">Antes de empezar, completa estos pasos obligatorios. FrontIDE trabaja con datos sensibles (API keys, MCP y terminal), por eso requiere la app instalada y tu permiso.</p>
+
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">1</span> Términos de uso</div>
+          <div id="wg-terms" class="h-28 overflow-y-auto text-[11px] text-[#bbbbbb] leading-relaxed bg-[#1e1e1e] border border-[#3e3e42] rounded p-2 space-y-1"></div>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="wg-accept" type="checkbox" class="mt-0.5 accent-[#007acc]" />
+            <span class="text-[11px] text-[#cccccc]">He leído y acepto los términos de uso.</span>
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">2</span> Instalar la app</div>
+          <p id="wg-install-status" class="text-[11px] text-[#aaaaaa] leading-relaxed"></p>
+          <div class="flex gap-2">
+            <button id="wg-install-btn" class="px-2.5 py-1 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px]">Instalar app</button>
+            <button id="wg-recheck-btn" class="px-2.5 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Ya la instalé / Revisar</button>
+          </div>
+          <p class="text-[10px] text-[#858585]">Si abriste el archivo directamente, ciérralo y ábrelo con <strong>Iniciar-FrontIDE.bat</strong> para poder instalarla.</p>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">3</span> Permiso del terminal</div>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input id="wg-term-ok" type="checkbox" class="mt-0.5 accent-[#007acc]" />
+            <span class="text-[11px] text-[#cccccc]">Permito que el terminal use el terminal de mi computadora (requiere el puente local).</span>
+          </label>
+        </div>
+
+        <div class="space-y-2 border-t border-[#3e3e42] pt-3">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Enviar error u opinión (opcional)</div>
+          <input id="wg-email" type="email" placeholder="Tu correo (opcional)" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white" />
+          <textarea id="wg-msg" rows="2" placeholder="Cuéntanos un error o una opinión..." class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white resize-none"></textarea>
+          <button id="wg-send" class="px-2.5 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Enviar por correo</button>
+        </div>
+      </div>
+      <div class="px-4 py-2.5 bg-[#2d2d2d] border-t border-[#3e3e42] flex justify-end gap-2">
+        <button id="wg-continue" disabled class="px-3 py-1.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed">Continuar</button>
+      </div>
     </div>
   </div>
 
@@ -910,6 +967,9 @@ console.log('Aplicación inicializada correctamente');`
       },
 
       async resetToTemplate(notify = true) {
+        if (typeof VersionHistory !== 'undefined' && VersionHistory.ready) {
+          for (const [p, r] of this.files.entries()) VersionHistory.record(p, r.content, 'eliminado');
+        }
         await StorageDB.clearStore('files');
         await StorageDB.clearStore('folders');
         this.files.clear();
@@ -1077,6 +1137,10 @@ console.log('Aplicación inicializada correctamente');`
       },
 
       async deleteFile(path) {
+        const prev = this.files.get(path);
+        if (prev && typeof VersionHistory !== 'undefined' && VersionHistory.ready) {
+          VersionHistory.record(path, prev.content, 'eliminado');
+        }
         this.files.delete(path);
         this.dirtyFiles.delete(path);
         await StorageDB.delete('files', path);
@@ -1099,6 +1163,10 @@ console.log('Aplicación inicializada correctamente');`
           p => p.startsWith(folderPath + '/')
         );
         for (const p of subFiles) {
+          const prev = this.files.get(p);
+          if (prev && typeof VersionHistory !== 'undefined' && VersionHistory.ready) {
+            VersionHistory.record(p, prev.content, 'eliminado');
+          }
           this.files.delete(p);
           this.dirtyFiles.delete(p);
           await StorageDB.delete('files', p);
@@ -2658,6 +2726,14 @@ console.log('Aplicación inicializada correctamente');`
           520
         );
 
+        // Split Pane 4: Editor <-> Terminal
+        this.bindVerticalResizer(
+          document.getElementById('resizer-term'),
+          document.getElementById('term-pane'),
+          120,
+          760
+        );
+
         const togglePreview = (show) => {
           const pane = document.getElementById('right-pane');
           const resizer = document.getElementById('resizer-preview');
@@ -2753,16 +2829,73 @@ console.log('Aplicación inicializada correctamente');`
 
     const Term = {
       term: null, fit: null, ws: null, token: '', manual: false, retry: 0, _rt: null, _first: true,
+      permitted: localStorage.getItem('frontide_term_ok') === '1' || sessionStorage.getItem('frontide_term_ok') === '1',
+      requestPermission(onAllowed) {
+        if (this.permitted) { onAllowed && onAllowed(); return; }
+        Modal.open({
+          title: 'Permiso para usar el Terminal',
+          bodyHtml: `<p class="text-xs text-[#cccccc] leading-relaxed">¿Deseas activar el acceso al terminal de tu computadora para trabajar con agentes IA?</p>
+                     <p class="text-[11px] text-[#aaaaaa]">Si solo vas a programar páginas web en el editor, no lo necesitas. Para conectar el terminal necesitarás tener <code>frontide-bridge.js</code> corriendo en tu PC.</p>`,
+          confirmText: 'Permitir terminal',
+          onConfirm: () => {
+            this.permitted = true;
+            localStorage.setItem('frontide_term_ok', '1');
+            sessionStorage.setItem('frontide_term_ok', '1');
+            onAllowed && onAllowed();
+          }
+        });
+      },
       toggle(show) {
         const p = $id('term-pane');
+        const r = $id('resizer-term');
         const open = show === undefined ? p.classList.contains('hidden') : show;
+        if (open && !this.permitted) {
+          this.requestPermission(() => this.toggle(true));
+          return;
+        }
         p.classList.toggle('hidden', !open);
+        if (r) r.classList.toggle('hidden', !open);
         if (open) { this.ensure(); setTimeout(() => { try { this.fit.fit(); } catch (e) {} this.term && this.term.focus(); }, 80); }
+        relayout();
+      },
+      expandToggle() {
+        const p = $id('term-pane');
+        const expanded = p.dataset.expanded === '1';
+        if (expanded) {
+          p.style.height = p.dataset.prevHeight || '';
+          p.dataset.expanded = '0';
+        } else {
+          p.dataset.prevHeight = p.style.height || '';
+          p.style.height = '75vh';
+          p.dataset.expanded = '1';
+        }
+        setTimeout(() => { try { this.fit.fit(); } catch (e) {} this.term && this.term.focus(); }, 60);
         relayout();
       },
       ensure() {
         if (this.term) return;
-        if (!window.Terminal) { Utils.toast('No cargó xterm.js (revisa tu conexión)', 'error'); return; }
+        if (!window.Terminal) {
+          const box = $id('term-xterm');
+          box.innerHTML = '<div class="flex flex-col h-full"><pre id="fb-term-out" class="flex-1 overflow-y-auto text-[11px] font-mono text-[#cccccc] p-1.5 whitespace-pre-wrap selectable m-0"></pre><form id="fb-term-form" class="flex items-center border-t border-[#3e3e42] bg-[#252526] px-2 h-7 shrink-0"><span class="text-emerald-400 font-mono mr-1.5">&gt;</span><input id="fb-term-in" type="text" placeholder="Escribe un comando y pulsa Enter..." class="flex-1 bg-transparent text-xs font-mono text-white focus:outline-none" /></form></div>';
+          const out = $id('fb-term-out'), inp = $id('fb-term-in');
+          const stripAnsi = (s) => String(s).replace(/\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07/g, '');
+          $id('fb-term-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cmd = inp.value;
+            inp.value = '';
+            this.send({ type: 'input', data: cmd + '\r' });
+          });
+          this.term = {
+            cols: 100, rows: 24,
+            write: (d) => { out.textContent += stripAnsi(d); out.scrollTop = out.scrollHeight; },
+            writeln: (d) => { out.textContent += stripAnsi(d) + '\n'; out.scrollTop = out.scrollHeight; },
+            clear: () => { out.textContent = ''; },
+            focus: () => inp.focus()
+          };
+          this.fit = { fit: () => {} };
+          this.term.writeln('FrontIDE Terminal (modo integrado sin xterm.js).');
+          return;
+        }
         this.term = new Terminal({ fontSize: 12, cursorBlink: true, convertEol: true, theme: { background: '#1e1e1e' } });
         this.fit = new FitAddon.FitAddon();
         this.term.loadAddon(this.fit);
@@ -2862,7 +2995,7 @@ console.log('Aplicación inicializada correctamente');`
       }
     };
 
-    const EXTRA_PROMPTS = [{"id":"seed2-0","title":"Página libre en un solo HTML","category":"HTML/Sin alcance","content":"Crea un archivo index.html completo (HTML, CSS y JS juntos) con un diseño limpio y algo interactivo."},{"id":"seed2-1","title":"Pantalla de ejemplo rápida","category":"HTML/Sin alcance","content":"Haz una pantalla sencilla y bonita con datos de ejemplo en index.html, css/styles.css y js/app.js."},{"id":"seed2-2","title":"Landing sencilla","category":"HTML/Publicitario","content":"Crea una página de presentación para [PRODUCTO] con título, 3 beneficios y un botón de acción."},{"id":"seed2-3","title":"Banner con oferta","category":"HTML/Publicitario","content":"Haz una página corta de oferta para [OFERTA] con un contador regresivo simple y botón de contacto."},{"id":"seed2-4","title":"Correo HTML simple","category":"HTML/Publicitario","content":"Crea un correo HTML sencillo de máximo 600px de ancho con título, texto corto y un botón."},{"id":"seed2-5","title":"Lista con agregar y borrar","category":"HTML/Sistema de gestión","content":"Crea una tabla o lista para gestionar [ELEMENTOS] donde se pueda agregar, buscar y borrar guardando en localStorage."},{"id":"seed2-6","title":"Panel con tarjetas","category":"HTML/Sistema de gestión","content":"Haz un panel simple con 4 tarjetas de resumen arriba y una tabla de datos abajo."},{"id":"seed2-7","title":"Agenda de citas simple","category":"HTML/Sistema de gestión","content":"Crea una agenda básica para anotar nombre, fecha y hora de citas guardadas en localStorage."},{"id":"seed2-8","title":"Lista de tareas","category":"HTML/Aplicación","content":"Haz una app sencilla de tareas: escribir tarea, marcar como hecha y borrar, guardando en localStorage."},{"id":"seed2-9","title":"Calculadora / conversor","category":"HTML/Aplicación","content":"Crea una herramienta simple para calcular o convertir [UNIDAD] mostrando el resultado al instante."},{"id":"seed2-10","title":"Juego simple en canvas","category":"HTML/Aplicación","content":"Haz un juego corto y divertido en un solo index.html usando canvas y teclas de flecha."}];
+    const EXTRA_PROMPTS = [{"id":"seed2-0","title":"Página libre en un solo HTML","category":"HTML/Sin alcance","content":"Crea un archivo index.html completo (HTML, CSS y JS juntos) con un diseño limpio y algo interactivo."},{"id":"seed2-1","title":"Pantalla de ejemplo rápida","category":"HTML/Sin alcance","content":"Haz una pantalla sencilla y bonita con datos de ejemplo en index.html, css/styles.css y js/app.js."},{"id":"seed2-2","title":"Landing sencilla","category":"HTML/Publicitario","content":"Crea una página de presentación para [PRODUCTO] con título, 3 beneficios y un botón de acción."},{"id":"seed2-3","title":"Banner con oferta","category":"HTML/Publicitario","content":"Haz una página corta de oferta para [OFERTA] con un contador regresivo simple y botón de contacto."},{"id":"seed2-4","title":"Correo HTML simple","category":"HTML/Publicitario","content":"Crea un correo HTML sencillo de máximo 600px de ancho con título, texto corto y un botón."},{"id":"seed2-5","title":"Lista con agregar y borrar","category":"HTML/Sistema de gestión","content":"Crea una tabla o lista para gestionar [ELEMENTOS] donde se pueda agregar, buscar y borrar guardando en localStorage."},{"id":"seed2-6","title":"Panel con tarjetas","category":"HTML/Sistema de gestión","content":"Haz un panel simple con 4 tarjetas de resumen arriba y una tabla de datos abajo."},{"id":"seed2-7","title":"Agenda de citas simple","category":"HTML/Sistema de gestión","content":"Crea una agenda básica para anotar nombre, fecha y hora de citas guardadas en localStorage."},{"id":"seed2-8","title":"Lista de tareas","category":"HTML/Aplicación","content":"Haz una app sencilla de tareas: escribir tarea, marcar como hecha y borrar, guardando en localStorage."},{"id":"seed2-9","title":"Calculadora / conversor","category":"HTML/Aplicación","content":"Crea una herramienta simple para calcular o convertir [UNIDAD] mostrando el resultado al instante."},{"id":"seed2-10","title":"Juego simple en canvas","category":"HTML/Aplicación","content":"Haz un juego corto y divertido en un solo index.html usando canvas y teclas de flecha."},{"id":"seed2-11","title":"Menú de navegación adaptable","category":"HTML/Estructura","content":"Crea una barra de navegación fija con logo a la izquierda, enlaces a la derecha y menú hamburguesa en móvil."},{"id":"seed2-12","title":"Sección Hero principal","category":"HTML/Estructura","content":"Diseña una portada (Hero) para [WEB] con título grande, subtítulo corto, dos botones e imagen o ilustración al lado."},{"id":"seed2-13","title":"Pie de página (Footer)","category":"HTML/Estructura","content":"Crea un footer limpio con 3 columnas (empresa, enlaces, contacto), iconos de redes y copyright."},{"id":"seed2-14","title":"Portafolio personal","category":"HTML/Estructura","content":"Haz una página de portafolio web con sección Sobre mí, 6 tarjetas de proyectos y formulario de contacto."},{"id":"seed2-15","title":"Tabla de precios (3 planes)","category":"HTML/Publicitario","content":"Crea una sección de precios con 3 planes (Básico, Pro, Empresa), destacando el plan recomendado y botón de elegir."},{"id":"seed2-16","title":"Página de restaurante o negocio","category":"HTML/Publicitario","content":"Diseña una web para [NEGOCIO] con portada, menú o servicios en tarjetas, horarios, mapa/dirección y botón de WhatsApp."},{"id":"seed2-17","title":"Modo claro y oscuro (CSS)","category":"CSS/Diseño","content":"Agrega un botón para cambiar entre modo claro y oscuro usando variables CSS y guardando la preferencia en localStorage."},{"id":"seed2-18","title":"Tarjetas modernas con hover","category":"CSS/Diseño","content":"Mejora el CSS de estas tarjetas con bordes suaves, sombra sutil y un efecto elegante al pasar el mouse."},{"id":"seed2-19","title":"Hacer página adaptable a móvil","category":"CSS/Diseño","content":"Revisa este CSS y agrega media queries para que se vea ordenado y legible en celulares y tablets."},{"id":"seed2-20","title":"Galería de imágenes en Grid","category":"CSS/Diseño","content":"Crea una galería de fotos responsiva con CSS Grid que ajuste las columnas automáticamente y abra la imagen en grande al hacer clic."},{"id":"seed2-21","title":"Formulario de contacto con validación","category":"JavaScript/Lógica","content":"Crea un formulario (nombre, correo, mensaje) que valide los campos en JavaScript y muestre un aviso claro al enviar."},{"id":"seed2-22","title":"Buscador y filtro en vivo","category":"JavaScript/Lógica","content":"Agrega un buscador en JavaScript que filtre las tarjetas o filas de la página al instante mientras el usuario escribe."},{"id":"seed2-23","title":"Preguntas frecuentes (Acordeón)","category":"JavaScript/Lógica","content":"Haz una sección de preguntas frecuentes (FAQ) donde al hacer clic en cada pregunta se abra o cierre su respuesta."},{"id":"seed2-24","title":"Tienda simple con carrito","category":"HTML/Aplicación","content":"Crea un catálogo de productos en tarjetas con botón Agregar al carrito, contador de artículos y total a pagar."}];
 
     const AgentsKit = {
       async init() {
@@ -2871,6 +3004,7 @@ console.log('Aplicación inicializada correctamente');`
         $id('agent-which').addEventListener('change', render);
         $id('agent-skill-select').addEventListener('change', render);
         $id('btn-toggle-term').addEventListener('click', () => Term.toggle());
+        $id('term-expand').addEventListener('click', () => Term.expandToggle());
         $id('term-close').addEventListener('click', () => Term.toggle(false));
         $id('term-connect').addEventListener('click', () => Term.connect());
         $id('btn-link-folder').addEventListener('click', () => Sync.link());
@@ -2895,6 +3029,8 @@ console.log('Aplicación inicializada correctamente');`
         $id('term-clear').addEventListener('click', () => { if (Term.term) Term.term.clear(); });
         const urlTok = new URLSearchParams(window.location.search).get('token') || window.__FRONTIDE_TOKEN__ || '';
         if (urlTok) {
+          Term.permitted = true;
+          sessionStorage.setItem('frontide_term_ok', '1');
           $id('term-token').value = urlTok;
           Term.toggle(true);
           setTimeout(() => Term.connect(), 150);
@@ -2997,41 +3133,115 @@ console.log('Aplicación inicializada correctamente');`
           name: 'html-simple',
           description: 'Reglas para crear páginas HTML limpias y rápidas',
           content: '# Skill: HTML Simple\n\n- Usa HTML5 semántico y código fácil de leer.\n- Mantén los estilos CSS claros y ordenados.\n- Evita dependencias innecesarias.'
+        },
+        {
+          id: 'sk-uipro-banner',
+          name: 'banner-design',
+          description: 'Diseño de banners para redes sociales, anuncios, portadas web e impresión',
+          content: '# Diseño de Banners\n\n- Crea banners para Facebook, X, LinkedIn, YouTube, Instagram, Google Display o portada web.\n- Usa estilos variados (minimalista, degradado, tipografía llamativa, 3D, neón, vidrio).\n- Respeta jerarquía visual, contraste y dimensiones exactas de cada plataforma.'
+        },
+        {
+          id: 'sk-uipro-brand',
+          name: 'brand',
+          description: 'Identidad visual, voz de marca, mensajes y consistencia de estilo',
+          content: '# Identidad de Marca\n\n- Define tono de voz, paleta de colores y reglas visuales coherentes.\n- Revisa que textos, botones y recursos gráficos mantengan el mismo estilo.\n- Úsala al crear guías de estilo o contenido de marca.'
+        },
+        {
+          id: 'sk-uipro-design',
+          name: 'design',
+          description: 'Diseño integral: marca, tokens, UI, logos, presentaciones, banners e iconos',
+          content: '# Diseño Integral\n\n- Abarca identidad de marca, tokens de diseño, estilos UI, logos SVG, presentaciones HTML, banners e iconos.\n- Adapta cada pieza a la plataforma destino manteniendo unidad visual y buena legibilidad.'
+        },
+        {
+          id: 'sk-uipro-ds',
+          name: 'design-system',
+          description: 'Tokens de diseño, variables CSS, escalas de tipografía y especificaciones UI',
+          content: '# Sistema de Diseño\n\n- Organiza tokens en tres niveles: primitivos, semánticos y de componente.\n- Usa variables CSS consistentes para colores, espaciado, radios y tipografía.\n- Documenta estados de cada componente (normal, hover, focus, deshabilitado).'
+        },
+        {
+          id: 'sk-uipro-slides',
+          name: 'slides',
+          description: 'Presentaciones estratégicas en HTML con Chart.js y diseño responsivo',
+          content: '# Presentaciones HTML\n\n- Diseña diapositivas claras en HTML con diseño responsivo y gráficos (Chart.js).\n- Usa poco texto por diapositiva, títulos directos y datos visuales fáciles de entender.'
+        },
+        {
+          id: 'sk-uipro-styling',
+          name: 'ui-styling',
+          description: 'Interfaces accesibles y modernas con Tailwind CSS, componentes y modo oscuro',
+          content: '# Estilos UI\n\n- Construye interfaces limpias y accesibles con Tailwind CSS y componentes reutilizables.\n- Incluye diseño responsivo, modo oscuro/claro, modales, formularios y tablas bien alineadas.'
+        },
+        {
+          id: 'sk-uipro-max',
+          name: 'ui-ux-pro-max',
+          description: 'Guía UI/UX para web y móvil: estilos, paletas, fuentes, accesibilidad y animaciones',
+          content: '# UI/UX Pro Max\n\n- Aplica buenas prácticas de estructura UI, contraste, accesibilidad, tipografía y espaciado.\n- Úsala al diseñar páginas nuevas, mejorar componentes, elegir paletas o pulir la experiencia de usuario.'
         }
       ],
       async init() {
         const stored = await StorageDB.getAll('skills');
-        if (stored.length === 0) {
-          for (const s of this.seedSkills) await StorageDB.put('skills', s);
-          this.skills = [...this.seedSkills];
-        } else {
-          this.skills = stored;
+        const byId = new Map(stored.map(s => [s.id, s]));
+        for (const s of this.seedSkills) {
+          if (!byId.has(s.id)) await StorageDB.put('skills', s);
         }
+        this.skills = await StorageDB.getAll('skills');
         $id('btn-add-skill').addEventListener('click', () => this.openModal());
         $id('btn-upload-skill').addEventListener('click', () => $id('skill-file-input').click());
         $id('skill-file-input').addEventListener('change', (e) => this.handleUpload(e.target.files));
+        $id('btn-upload-skill-folder').addEventListener('click', () => $id('skill-folder-input').click());
+        $id('skill-folder-input').addEventListener('change', (e) => this.handleUpload(e.target.files));
         $id('skill-search-input').addEventListener('input', () => this.render());
         this.render();
       },
+      parseSkillText(raw, fallbackName, relPath = '') {
+        let content = raw.trim();
+        let name = fallbackName;
+        let description = relPath ? 'Importado desde ' + relPath : '';
+        const fm = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+        if (fm) {
+          const meta = fm[1];
+          content = fm[2].trim();
+          const nm = meta.match(/^name:\s*(.+)$/im);
+          const ds = meta.match(/^description:\s*(.+)$/im);
+          if (nm) name = nm[1].trim().replace(/^['"]|['"]$/g, '');
+          if (ds) description = ds[1].trim().replace(/^['"]|['"]$/g, '');
+        }
+        return { name, description, content };
+      },
       async handleUpload(fileList) {
-        const files = Array.from(fileList || []);
-        if (!files.length) return;
+        let files = Array.from(fileList || []).filter(f => /\.(md|txt|markdown)$/i.test(f.name));
+        if (!files.length) return Utils.toast('No se encontraron archivos .md o .txt en la selección', 'warn');
+        const hasSkillMd = files.some(f => /^skill\.md$/i.test(f.name));
+        if (hasSkillMd && files.length > 5) {
+          files = files.filter(f => /^skill\.md$/i.test(f.name));
+        }
+        const existingNames = new Set(this.skills.map(s => s.name.toLowerCase()));
+        let added = 0;
         for (const file of files) {
-          const content = (await file.text()).trim();
-          if (!content) continue;
-          const base = file.name.replace(/\.[^.]+$/, '');
+          const raw = (await file.text()).trim();
+          if (!raw) continue;
+          const rel = file.webkitRelativePath || file.name;
+          const parts = rel.split('/').filter(Boolean);
+          let base = file.name.replace(/\.[^.]+$/, '');
+          if (/^(skill|readme)$/i.test(base) && parts.length >= 2) {
+            base = parts[parts.length - 2];
+          }
+          const parsed = this.parseSkillText(raw, base, rel);
+          if (existingNames.has(parsed.name.toLowerCase())) continue;
+          existingNames.add(parsed.name.toLowerCase());
           const record = {
             id: 'sk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            name: base,
-            description: 'Importado desde ' + file.name,
-            content
+            name: parsed.name,
+            description: parsed.description,
+            content: parsed.content
           };
           await StorageDB.put('skills', record);
+          added++;
         }
         $id('skill-file-input').value = '';
+        $id('skill-folder-input').value = '';
         this.skills = await StorageDB.getAll('skills');
         this.render();
-        Utils.toast(`Se importaron ${files.length} archivo(s) como skill`, 'success');
+        Utils.toast(`Se importaron ${added} skill(s) al panel de Skills`, 'success');
       },
       slugify(str) {
         return (str || 'mi-skill').toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '') || 'mi-skill';
@@ -3345,6 +3555,120 @@ console.log('Aplicación inicializada correctamente');`
       }
     };
 
+    const McpConnector = {
+      storeKey: 'mcp_servers',
+      servers: [],
+      async init() {
+        const allMeta = await StorageDB.getAll('meta');
+        const found = allMeta.find(m => m.key === this.storeKey);
+        this.servers = found && Array.isArray(found.value) ? found.value : [];
+        $id('btn-add-mcp').addEventListener('click', () => this.openAddModal());
+        this.render();
+      },
+      async persist() {
+        await StorageDB.put('meta', { key: this.storeKey, value: this.servers });
+      },
+      openAddModal() {
+        Modal.open({
+          title: 'Conectar Servidor MCP',
+          bodyHtml: `
+            <div>
+              <label class="block text-[#bbbbbb] mb-1">Nombre del MCP:</label>
+              <input id="mcp-name" type="text" placeholder="Ej. mi-servidor-mcp" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white" />
+            </div>
+            <div>
+              <label class="block text-[#bbbbbb] mb-1">Tipo de conexión:</label>
+              <select id="mcp-type" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white">
+                <option value="http">HTTP / SSE (URL remota o local)</option>
+                <option value="stdio">Comando local (stdio / npx / node)</option>
+              </select>
+            </div>
+            <div>
+              <label id="mcp-target-label" class="block text-[#bbbbbb] mb-1">URL del MCP:</label>
+              <input id="mcp-target" type="text" placeholder="http://127.0.0.1:3000/mcp" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white font-mono text-xs" />
+            </div>
+            <div>
+              <label class="block text-[#bbbbbb] mb-1">Token Bearer (opcional):</label>
+              <input id="mcp-token" type="password" placeholder="Opcional" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white font-mono text-xs" />
+            </div>
+          `,
+          confirmText: 'Guardar MCP',
+          onConfirm: async () => {
+            const name = $id('mcp-name').value.trim();
+            const type = $id('mcp-type').value;
+            const target = $id('mcp-target').value.trim();
+            const token = $id('mcp-token').value.trim();
+            if (!name || !target) { Utils.toast('Completa el nombre y la URL o comando', 'warn'); return false; }
+            this.servers.push({ id: 'mcp-' + Date.now(), name, type, target, token, status: 'guardado' });
+            await this.persist();
+            this.render();
+            Utils.toast('MCP guardado', 'success');
+          }
+        });
+        setTimeout(() => {
+          const sel = $id('mcp-type'), lbl = $id('mcp-target-label'), inp = $id('mcp-target');
+          if (sel) sel.onchange = () => {
+            const isStd = sel.value === 'stdio';
+            lbl.textContent = isStd ? 'Comando (ej. npx -y ...):' : 'URL del MCP:';
+            inp.placeholder = isStd ? 'npx -y @modelcontextprotocol/server-filesystem .' : 'http://127.0.0.1:3000/mcp';
+          };
+        }, 20);
+      },
+      async connectServer(srv) {
+        if (srv.type === 'stdio') {
+          if (Term.connected()) Term.run(srv.target);
+          else {
+            const cfg = JSON.stringify({ mcpServers: { [srv.name]: { command: srv.target.split(' ')[0], args: srv.target.split(' ').slice(1) } } }, null, 2);
+            Utils.copyToClipboard(cfg, 'Config JSON mcpServers copiada (o conecta el terminal para ejecutarlo)');
+          }
+          return;
+        }
+        try {
+          const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
+          if (srv.token) headers['Authorization'] = 'Bearer ' + srv.token;
+          const res = await fetch(srv.target, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'FrontIDE', version: '1.0' } } })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          srv.status = 'conectado';
+          await this.persist();
+          this.render();
+          Utils.toast(`MCP ${srv.name} conectado`, 'success');
+        } catch (err) {
+          srv.status = 'error';
+          this.render();
+          Utils.toast(`No se pudo conectar a ${srv.name}: ${err.message}`, 'error');
+        }
+      },
+      render() {
+        const box = $id('mcp-list');
+        if (!box) return;
+        if (!this.servers.length) {
+          box.innerHTML = '<p class="text-[11px] text-[#858585]">Sin servidores MCP. Pulsa + MCP para conectar el tuyo.</p>';
+          return;
+        }
+        box.innerHTML = '';
+        this.servers.forEach(s => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-1 p-1.5 rounded bg-[#1e1e1e] border border-[#3e3e42]';
+          const badge = s.status === 'conectado' ? 'text-emerald-400' : s.status === 'error' ? 'text-rose-400' : 'text-[#858585]';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-white font-medium truncate">${Utils.escapeHtml(s.name)} <span class="text-[10px] ${badge}">(${Utils.escapeHtml(s.status || 'guardado')})</span></div>
+              <div class="text-[10px] text-[#858585] font-mono truncate">${Utils.escapeHtml(s.target)}</div>
+            </div>
+            <button class="mcp-go px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">${s.type === 'stdio' ? 'Usar' : 'Conectar'}</button>
+            <button class="mcp-del px-1 text-rose-400 hover:text-rose-300 text-xs" title="Eliminar">×</button>
+          `;
+          row.querySelector('.mcp-go').onclick = () => this.connectServer(s);
+          row.querySelector('.mcp-del').onclick = async () => { this.servers = this.servers.filter(x => x.id !== s.id); await this.persist(); this.render(); };
+          box.appendChild(row);
+        });
+      }
+    };
+
     const ExtensionsManager = {
       storeKey: 'editor_extensions',
       enabled: new Set(['html-snippets', 'css-snippets', 'js-snippets', 'auto-close-tags', 'word-wrap', 'bracket-colors', 'selection-highlight', 'linked-editing', 'color-picker', 'live-linter']),
@@ -3538,10 +3862,20 @@ console.log('Aplicación inicializada correctamente');`
         const zen = this.enabled.has('zen-mode');
         const sb = $id('sidebar-container'), rp = $id('right-pane'), r1 = $id('resizer-sidebar'), r2 = $id('resizer-preview');
         if (sb && rp) {
-          sb.classList.toggle('hidden', zen);
-          if (r1) r1.classList.toggle('hidden', zen);
-          rp.classList.toggle('hidden', zen);
-          if (r2) r2.classList.toggle('hidden', zen);
+          if (zen) {
+            rp.dataset.wasOpen = rp.classList.contains('hidden') ? '0' : '1';
+            sb.classList.add('hidden');
+            if (r1) r1.classList.add('hidden');
+            rp.classList.add('hidden');
+            if (r2) r2.classList.add('hidden');
+          } else {
+            sb.classList.remove('hidden');
+            if (r1) r1.classList.remove('hidden');
+            if (rp.dataset.wasOpen === '1') {
+              rp.classList.remove('hidden');
+              if (r2) r2.classList.remove('hidden');
+            }
+          }
           let zenBtn = $id('btn-exit-zen');
           if (zen && !zenBtn) {
             zenBtn = document.createElement('button');
@@ -3761,18 +4095,20 @@ console.log('Aplicación inicializada correctamente');`
             this.deferredPrompt = null;
             return;
           }
-          if (!location.protocol.startsWith('http')) {
-            Utils.toast('Para instalar como App Web, abre FrontIDE desde http://127.0.0.1:5501 (Iniciar-FrontIDE.bat)', 'info');
-          } else {
-            Utils.toast('Usa el icono de instalar en la barra del navegador o descarga FrontIDE.html', 'info');
-          }
-          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'FrontIDE.html';
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          const isHttp = location.protocol.startsWith('http');
+          Modal.open({
+            title: 'Instalar FrontIDE como App Web',
+            bodyHtml: isHttp
+              ? `<p class="text-xs text-[#cccccc] leading-relaxed">Para instalar FrontIDE como aplicación con su <code>favicon.ico</code>:</p>
+                 <ul class="text-xs text-[#aaaaaa] list-disc pl-4 space-y-1">
+                   <li>Haz clic en el icono <strong>Instalar</strong> en la barra de direcciones de Chrome/Edge.</li>
+                   <li>O abre el menú del navegador (<strong>⋮</strong>) → <strong>Guardar y compartir</strong> → <strong>Instalar página como aplicación</strong>.</li>
+                 </ul>`
+              : `<p class="text-xs text-[#cccccc] leading-relaxed">Los navegadores no permiten instalar una App Web desde <code>file://</code>.</p>
+                 <p class="text-xs text-[#aaaaaa]">Abre <strong>Iniciar-FrontIDE.bat</strong> (o ejecuta <code>node bridge\\frontide-bridge.js</code>) para abrir FrontIDE en <code>http://127.0.0.1:5501</code> y luego pulsa aquí para instalarla como App Web.</p>`,
+            confirmText: 'Entendido',
+            onConfirm: () => {}
+          });
         };
         if ($id('btn-brand-download')) $id('btn-brand-download').addEventListener('click', triggerDownload);
         if ($id('btn-activity-download')) $id('btn-activity-download').addEventListener('click', triggerDownload);
@@ -3834,7 +4170,233 @@ console.log('Aplicación inicializada correctamente');`
       }
     };
     const _dbPut = StorageDB.put.bind(StorageDB);
-    StorageDB.put = async function (s, i) { await _dbPut(s, i); if (s === 'files' && Sync.root && !Sync.silent) Sync.write(i).catch(() => {}); };
+    StorageDB.put = async function (s, i) {
+      await _dbPut(s, i);
+      if (s === 'files') {
+        if (Sync.root && !Sync.silent) Sync.write(i).catch(() => {});
+        if (typeof VersionHistory !== 'undefined' && VersionHistory.ready) VersionHistory.record(i.path, i.content, 'guardado');
+      }
+    };
+
+    const VersionHistory = {
+      storeKey: 'file_version_history',
+      entries: [],
+      ready: false,
+      _saveTimer: null,
+      async init() {
+        const allMeta = await StorageDB.getAll('meta');
+        const found = allMeta.find(m => m.key === this.storeKey);
+        this.entries = found && Array.isArray(found.value) ? found.value : [];
+        this.ready = true;
+        $id('history-search-input').addEventListener('input', () => this.render());
+        $id('history-filter').addEventListener('change', () => this.render());
+        $id('btn-clear-history').addEventListener('click', async () => {
+          this.entries = [];
+          await this.persist();
+          this.render();
+          Utils.toast('Historial vaciado', 'info');
+        });
+        this.render();
+      },
+      async persist() {
+        await _dbPut('meta', { key: this.storeKey, value: this.entries });
+      },
+      record(path, content, kind = 'guardado') {
+        if (!path || typeof content !== 'string') return;
+        const lastSame = this.entries.find(e => e.path === path);
+        if (lastSame && lastSame.content === content && lastSame.kind === kind) return;
+        this.entries.unshift({
+          id: 'vh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          path,
+          content,
+          kind,
+          ts: Date.now()
+        });
+        if (this.entries.length > 80) this.entries.length = 80;
+        clearTimeout(this._saveTimer);
+        this._saveTimer = setTimeout(() => { this.persist().catch(() => {}); this.render(); }, 150);
+      },
+      async restore(entry) {
+        const FS = FileSystemManager;
+        const parts = entry.path.split('/');
+        for (let i = 1; i < parts.length; i++) {
+          const fp = parts.slice(0, i).join('/');
+          if (!FS.folders.has(fp)) {
+            FS.folders.add(fp);
+            await StorageDB.put('folders', { path: fp });
+          }
+          FS.expandedFolders.add(fp);
+        }
+        const rec = { path: entry.path, content: entry.content, updatedAt: Date.now() };
+        FS.files.set(entry.path, rec);
+        await _dbPut('files', rec);
+        if (Sync.root && !Sync.silent) Sync.write(rec).catch(() => {});
+        FS.dirtyFiles.delete(entry.path);
+        FS.updateHtmlEntrySelector();
+        FS.renderTree();
+        FS.openFile(entry.path);
+        EditorManager.loadFile(entry.path);
+        PreviewLiveServer.triggerReload(true);
+        Utils.toast(`Restaurado: ${entry.path}`, 'success');
+      },
+      preview(entry) {
+        Modal.open({
+          title: `Vista previa: ${entry.path}`,
+          bodyHtml: `<pre class="max-h-72 overflow-auto text-[11px] font-mono bg-[#1e1e1e] p-2 rounded border border-[#3e3e42] text-[#cccccc] whitespace-pre-wrap selectable">${Utils.escapeHtml(entry.content)}</pre>`,
+          confirmText: 'Recuperar esta versión',
+          onConfirm: () => this.restore(entry)
+        });
+      },
+      render() {
+        const box = $id('history-list-container');
+        if (!box) return;
+        const q = ($id('history-search-input').value || '').toLowerCase().trim();
+        const mode = $id('history-filter').value;
+        const active = FileSystemManager.activeFile;
+        const list = this.entries.filter(e => {
+          if (q && !e.path.toLowerCase().includes(q)) return false;
+          if (mode === 'eliminado' && e.kind !== 'eliminado') return false;
+          if (mode === 'active' && e.path !== active) return false;
+          return true;
+        });
+        if (!list.length) {
+          box.innerHTML = '<p class="text-xs text-[#858585] text-center py-6">Sin versiones guardadas aún.</p>';
+          return;
+        }
+        box.innerHTML = '';
+        list.forEach(e => {
+          const d = new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const isDel = e.kind === 'eliminado';
+          const card = document.createElement('div');
+          card.className = 'p-2 rounded bg-[#1e1e1e] border border-[#3e3e42] space-y-1.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-mono text-white truncate" title="${Utils.escapeHtml(e.path)}">${Utils.escapeHtml(e.path)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${isDel ? 'bg-rose-950 text-rose-300 border border-rose-700' : 'bg-sky-950 text-sky-300 border border-sky-700'}">${isDel ? 'Eliminado' : 'Guardado'}</span>
+            </div>
+            <div class="text-[10px] text-[#858585]">${d} · ${e.content.split('\n').length} líneas</div>
+            <div class="flex gap-1">
+              <button class="vh-rest flex-1 py-1 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px] font-medium">Recuperar</button>
+              <button class="vh-view px-2 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Ver</button>
+            </div>
+          `;
+          card.querySelector('.vh-rest').onclick = () => this.restore(e);
+          card.querySelector('.vh-view').onclick = () => this.preview(e);
+          box.appendChild(card);
+        });
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // ONBOARDING OBLIGATORIO: TÉRMINOS, INSTALACIÓN DE APP Y PERMISO DEL TERMINAL
+    // ----------------------------------------------------------------------------
+    const FEEDBACK_EMAIL = ''; // <-- Pon aquí tu correo para recibir errores/opiniones
+    const TERMS_VERSION = '1';
+    const TERMS_HTML = [
+      '<p><strong>1.</strong> FrontIDE es una herramienta de desarrollo que se ejecuta en tu navegador. Tus archivos y claves se guardan localmente en tu equipo (IndexedDB / localStorage).</p>',
+      '<p><strong>2.</strong> Eres responsable del contenido que crees y de las credenciales / API keys que introduzcas. No compartas tus claves.</p>',
+      '<p><strong>3.</strong> El software se ofrece "tal cual", sin garantías. El autor no se hace responsable de pérdidas de datos o daños derivados de su uso.</p>',
+      '<p><strong>4.</strong> El uso de agentes de IA, terminal y conexiones MCP es bajo tu responsabilidad; revisa los comandos antes de ejecutarlos.</p>',
+      '<p><strong>5.</strong> Puedes enviar errores u opiniones desde esta tarjeta; se abrirá tu cliente de correo.</p>',
+      '<p><strong>6.</strong> Al aceptar, confirmas que entiendes y aceptas estos términos.</p>'
+    ].join('');
+
+    const WelcomeGate = {
+      TERMS_KEY: 'frontide_terms_v' + TERMS_VERSION,
+      deferredPrompt: null,
+      init() {
+        this.el = $id('welcome-gate');
+        if (!this.el) return;
+        $id('wg-terms').innerHTML = TERMS_HTML;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredPrompt = e;
+          this.refresh();
+        });
+        window.addEventListener('appinstalled', () => { this.deferredPrompt = null; this.refresh(); });
+        try {
+          window.matchMedia('(display-mode: standalone)').addEventListener('change', () => this.refresh());
+        } catch (e) {}
+
+        $id('wg-accept').checked = localStorage.getItem(this.TERMS_KEY) === 'accepted';
+        $id('wg-term-ok').checked = localStorage.getItem('frontide_term_ok') === '1';
+        $id('wg-accept').addEventListener('change', () => this.refresh());
+        $id('wg-term-ok').addEventListener('change', () => this.refresh());
+        $id('wg-install-btn').addEventListener('click', () => this.install());
+        $id('wg-recheck-btn').addEventListener('click', () => this.refresh());
+        $id('wg-send').addEventListener('click', () => this.sendFeedback());
+        $id('wg-continue').addEventListener('click', () => this.finish());
+        if ($id('btn-show-terms')) $id('btn-show-terms').addEventListener('click', () => { this.el.classList.remove('hidden'); this.refresh(); });
+
+        this.refresh();
+        const accepted = localStorage.getItem(this.TERMS_KEY) === 'accepted';
+        if (!accepted || !this.isAppReady()) this.el.classList.remove('hidden');
+      },
+      isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      },
+      isLocalHost() {
+        return location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      },
+      isAppReady() {
+        return this.isStandalone() || this.isLocalHost();
+      },
+      install() {
+        const dp = this.deferredPrompt || (typeof AppInstaller !== 'undefined' ? AppInstaller.deferredPrompt : null);
+        if (dp) {
+          dp.prompt();
+          Promise.resolve(dp.userChoice).then(() => {
+            this.deferredPrompt = null;
+            if (typeof AppInstaller !== 'undefined') AppInstaller.deferredPrompt = null;
+            this.refresh();
+          });
+          return;
+        }
+        if (location.protocol === 'file:') {
+          Utils.toast('Abre FrontIDE con Iniciar-FrontIDE.bat para poder instalar la app', 'warn');
+        } else {
+          Utils.toast('Usa el menú del navegador: Instalar aplicación', 'info');
+        }
+      },
+      refresh() {
+        const accepted = $id('wg-accept').checked;
+        const termOk = $id('wg-term-ok').checked;
+        const appOk = this.isAppReady();
+        const status = $id('wg-install-status');
+        const installBtn = $id('wg-install-btn');
+        if (appOk) {
+          status.innerHTML = '<span class="text-emerald-400">✓ App lista (modo aplicación o localhost).</span>';
+          installBtn.classList.add('hidden');
+        } else {
+          installBtn.classList.remove('hidden');
+          if (location.protocol === 'file:') {
+            status.innerHTML = '<span class="text-amber-300">Abre la app con Iniciar-FrontIDE.bat (http://127.0.0.1) para poder instalarla.</span>';
+          } else if (this.deferredPrompt) {
+            status.innerHTML = 'Pulsa "Instalar app" para instalarla.';
+          } else {
+            status.innerHTML = 'Usa el menú del navegador → "Instalar aplicación", luego pulsa "Ya la instalé / Revisar".';
+          }
+        }
+        $id('wg-continue').disabled = !(accepted && termOk && appOk);
+      },
+      sendFeedback() {
+        const msg = $id('wg-msg').value.trim();
+        const email = $id('wg-email').value.trim();
+        if (!msg) { Utils.toast('Escribe un mensaje antes de enviar', 'warn'); return; }
+        const subject = encodeURIComponent('FrontIDE — Error/Opinión');
+        const body = encodeURIComponent(msg + (email ? '\n\nContacto: ' + email : '') + '\n\n— Enviado desde FrontIDE');
+        window.location.href = 'mailto:' + (FEEDBACK_EMAIL || '') + '?subject=' + subject + '&body=' + body;
+      },
+      finish() {
+        localStorage.setItem(this.TERMS_KEY, 'accepted');
+        localStorage.setItem('frontide_term_ok', '1');
+        sessionStorage.setItem('frontide_term_ok', '1');
+        Term.permitted = true;
+        this.el.classList.add('hidden');
+        Utils.toast('¡Listo! Términos aceptados y permisos concedidos.', 'success');
+      }
+    };
 
     // ----------------------------------------------------------------------------
     // INICIALIZACIÓN PRINCIPAL DE LA APLICACIÓN
@@ -3845,8 +4407,6 @@ console.log('Aplicación inicializada correctamente');`
         LayoutManager.init();
         ConsoleManager.init();
         PreviewLiveServer.init();
-        CssTools.init();
-        ComponentLibrary.init();
         ZipManager.init();
 
         await StorageDB.init();
@@ -3856,9 +4416,12 @@ console.log('Aplicación inicializada correctamente');`
         await SkillsLibrary.init();
         await AgentsKit.init();
         await ApiKeyVault.init();
+        await McpConnector.init();
         await ExtensionsManager.init();
         await TaskConnector.init();
+        await VersionHistory.init();
         AppInstaller.init();
+        WelcomeGate.init();
 
         // Botones globales de barra superior y explorador
         document.getElementById('btn-new-file').addEventListener('click', () => FileSystemManager.promptCreateFile());
