@@ -566,7 +566,7 @@
             <button id="agent-close" class="p-1 text-[#858585] hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
           <div class="px-2 py-1 text-[11px] text-[#858585] bg-[#202021]">Ejecuta el comando web del agente en el terminal y pega aquí la URL que imprime.</div>
-          <iframe id="agent-frame" class="flex-1 w-full border-0 bg-white" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+          <iframe id="agent-frame" class="flex-1 w-full border-0 bg-white" sandbox="allow-scripts allow-forms allow-popups"></iframe>
         </div>
 
         <!-- BARRA SUPERIOR DE VISTA PREVIA -->
@@ -610,7 +610,7 @@
             <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
             <span>Servidor detenido. Pulsa <strong>GO LIVE</strong> para reactivar sincronización.</span>
           </div>
-          <iframe id="preview-iframe" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-same-origin" class="bg-white h-full w-full border-0 transition-all duration-150"></iframe>
+          <iframe id="preview-iframe" sandbox="allow-scripts allow-modals allow-forms allow-popups" class="bg-white h-full w-full border-0 transition-all duration-150"></iframe>
         </div>
 
         <!-- RESIZER PREVIEW <-> CONSOLA -->
@@ -2092,6 +2092,19 @@ console.log('Aplicación inicializada correctamente');`
             window.addEventListener('unhandledrejection', (e) => {
               send('error', ['Unhandled Promise Rejection: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)]);
             });
+            window.addEventListener('message', (e) => {
+              const request = e.data;
+              if (!request || request.source !== 'frontide-console-eval' || !Number.isSafeInteger(request.id) || typeof request.expression !== 'string') return;
+              try {
+                const result = (0, eval)(request.expression);
+                const message = typeof result === 'object' && result !== null
+                  ? JSON.stringify(result, null, 2)
+                  : String(result);
+                window.parent.postMessage({ source: 'frontide-console-result', id: request.id, message }, '*');
+              } catch (error) {
+                window.parent.postMessage({ source: 'frontide-console-result', id: request.id, error: String(error) }, '*');
+              }
+            });
           })();
         `;
         doc.head.insertBefore(interceptorScript, doc.head.firstChild);
@@ -2112,6 +2125,8 @@ console.log('Aplicación inicializada correctamente');`
     const ConsoleManager = {
       logs: [],
       filter: 'all',
+      nextEvalId: 0,
+      pendingEvals: new Map(),
 
       init() {
         window.addEventListener('message', (e) => {
@@ -2121,6 +2136,13 @@ console.log('Aplicación inicializada correctamente');`
             } else {
               this.addLog(e.data.level, e.data.message);
             }
+          } else if (e.data && e.data.source === 'frontide-console-result') {
+            const pending = this.pendingEvals.get(e.data.id);
+            if (!pending) return;
+            clearTimeout(pending.timeout);
+            this.pendingEvals.delete(e.data.id);
+            if (e.data.error) this.addLog('error', e.data.error);
+            else this.addLog('log', `← ${e.data.message}`);
           }
         });
 
@@ -2138,16 +2160,17 @@ console.log('Aplicación inicializada correctamente');`
           input.value = '';
 
           this.addLog('command', `> ${expr}`);
-          try {
-            const iframeWin = document.getElementById('preview-iframe').contentWindow;
-            const result = iframeWin.eval(expr);
-            const display = typeof result === 'object' && result !== null
-              ? JSON.stringify(result, null, 2)
-              : String(result);
-            this.addLog('log', `← ${display}`);
-          } catch (err) {
-            this.addLog('error', err.toString());
-          }
+          const id = ++this.nextEvalId;
+          const timeout = setTimeout(() => {
+            this.pendingEvals.delete(id);
+            this.addLog('error', 'La vista previa no respondió a la evaluación.');
+          }, 3000);
+          this.pendingEvals.set(id, { timeout });
+          document.getElementById('preview-iframe').contentWindow.postMessage({
+            source: 'frontide-console-eval',
+            id,
+            expression: expr
+          }, '*');
         });
       },
 
