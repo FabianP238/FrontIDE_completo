@@ -486,6 +486,7 @@
         </div>
         <div class="flex-1 overflow-y-auto p-3 space-y-3">
           <p class="text-[11px] text-[#aaaaaa] leading-relaxed">¿Encontraste un error o tienes una sugerencia? Escríbenos y se abrirá tu cliente de correo con el mensaje listo.</p>
+          <p id="help-feedback-warning" class="hidden rounded border border-amber-700 bg-amber-950/40 p-2 text-[11px] text-amber-200">El correo de soporte no está configurado. Define FEEDBACK_EMAIL en index.html para habilitar el envío.</p>
           <div class="space-y-2">
             <select id="help-type" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none">
               <option value="Error">Error / fallo</option>
@@ -5266,9 +5267,13 @@ end`],
         const msg = String(message || '').trim();
         const from = String(email || '').trim();
         if (!msg) { Utils.toast('Escribe un mensaje antes de enviar', 'warn'); return false; }
+        if (!FEEDBACK_EMAIL.trim()) {
+          Utils.toast('El correo de soporte no está configurado. No se abrió el correo.', 'warn');
+          return false;
+        }
         const subject = encodeURIComponent('FrontIDE — ' + type);
         const body = encodeURIComponent(msg + (from ? '\n\nContacto: ' + from : '') + '\n\n— Enviado desde FrontIDE');
-        window.location.href = 'mailto:' + (FEEDBACK_EMAIL || '') + '?subject=' + subject + '&body=' + body;
+        window.location.href = 'mailto:' + encodeURIComponent(FEEDBACK_EMAIL.trim()) + '?subject=' + subject + '&body=' + body;
         return true;
       }
     };
@@ -5380,6 +5385,10 @@ end`],
     const HelpKit = {
       init() {
         const send = $id('help-send');
+        const warning = $id('help-feedback-warning');
+        const emailConfigured = Boolean(FEEDBACK_EMAIL.trim());
+        if (warning) warning.classList.toggle('hidden', emailConfigured);
+        if (send) send.disabled = !emailConfigured;
         if (send) send.addEventListener('click', () => this.send());
         const install = $id('help-install-btn');
         if (install) install.addEventListener('click', () => {
