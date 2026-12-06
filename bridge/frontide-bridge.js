@@ -21,11 +21,55 @@ const cwd = path.resolve(process.argv[2] || ideDir);
 try { fs.mkdirSync(cwd, { recursive: true }); } catch (e) {}
 const basePort = Number(process.env.PORT) || 5501;
 const token = process.env.FRONTIDE_TOKEN || crypto.randomBytes(16).toString('hex');
+const githubPagesOrigin = process.env.FRONTIDE_GITHUB_PAGES_ORIGIN || '';
+if (githubPagesOrigin) {
+  let parsedOrigin;
+  try { parsedOrigin = new URL(githubPagesOrigin); } catch (e) {
+    throw new Error('FRONTIDE_GITHUB_PAGES_ORIGIN debe ser un origen HTTPS válido.');
+  }
+  if (parsedOrigin.protocol !== 'https:' || parsedOrigin.origin !== githubPagesOrigin) {
+    throw new Error('FRONTIDE_GITHUB_PAGES_ORIGIN debe ser un origen HTTPS sin ruta.');
+  }
+}
 const autoOpen = process.env.FRONTIDE_NO_OPEN !== '1';
 
 let activePort = basePort;
 
+function validHost(host) {
+  return host === `127.0.0.1:${activePort}` || host === `localhost:${activePort}`;
+}
+
+function localOrigins() {
+  return [`http://127.0.0.1:${activePort}`, `http://localhost:${activePort}`];
+}
+
+function safeTokenEqual(candidate) {
+  const expectedHash = crypto.createHash('sha256').update(token).digest();
+  const candidateHash = crypto.createHash('sha256').update(String(candidate || '')).digest();
+  return crypto.timingSafeEqual(expectedHash, candidateHash);
+}
+
+function isWithin(parent, target) {
+  const relative = path.relative(parent, target);
+  return relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative));
+}
+
+function blockedWorkspacePath(fullPath) {
+  const segments = path.relative(cwd, fullPath).split(path.sep).map((part) => part.toLowerCase());
+  if (segments.includes('.git') || segments.includes('bridge')) return true;
+  return isWithin(path.resolve(ideDir, 'bridge'), fullPath);
+}
+
+const staticFiles = new Set([
+  'index.html', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'manifest.json', 'sw.js'
+]);
+
 const server = http.createServer((req, res) => {
+  if (!validHost(req.headers.host)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Forbidden host');
+  }
+
   const urlPath = (req.url || '/').split('?')[0];
 
   if (urlPath === '/health') {
@@ -37,9 +81,13 @@ const server = http.createServer((req, res) => {
     const htmlPath = path.join(ideDir, 'index.html');
     fs.readFile(htmlPath, 'utf8', (err, data) => {
       if (err) { res.writeHead(404); return res.end('No se encontro index.html'); }
+      const origin = req.headers.origin;
+      const trustedOrigin = !origin || localOrigins().includes(origin);
       const inject = '<script>window.__FRONTIDE_TOKEN__=' + JSON.stringify(token) +
         ';window.__FRONTIDE_PORT__=' + activePort + ';</script>';
-      const html = data.includes('</head>') ? data.replace('</head>', inject + '</head>') : inject + data;
+      const html = trustedOrigin
+        ? (data.includes('</head>') ? data.replace('</head>', inject + '</head>') : inject + data)
+        : data;
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
     });
@@ -56,12 +104,25 @@ const server = http.createServer((req, res) => {
     '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8'
   };
   let safePath = '/';
-  try { safePath = decodeURIComponent(urlPath); } catch (e) {}
-  const rel = safePath.replace(/^\/+/, '');
-  for (const base of [cwd, ideDir]) {
-    const full = path.resolve(base, rel);
-    if (!full.startsWith(base + path.sep) && full !== base) continue;
+  try { safePath = decodeURIComponent(urlPath); } catch (e) {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Bad path');
+  }
+  const rel = safePath.replace(/^\/+/, '').replace(/\\/g, '/');
+  if (staticFiles.has(rel)) {
+    const full = path.join(ideDir, rel);
     if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+      const ext = path.extname(full).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      return fs.createReadStream(full).pipe(res);
+    }
+  }
+
+  const candidate = path.resolve(cwd, rel);
+  if (isWithin(cwd, candidate) && !blockedWorkspacePath(candidate) && fs.existsSync(candidate)) {
+    const realRoot = fs.realpathSync(cwd);
+    const full = fs.realpathSync(candidate);
+    if (isWithin(realRoot, full) && !blockedWorkspacePath(full) && fs.statSync(full).isFile()) {
       const ext = path.extname(full).toLowerCase();
       res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
       return fs.createReadStream(full).pipe(res);
@@ -73,7 +134,15 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({
   server,
-  verifyClient: ({ req }) => new URL(req.url, 'http://x').searchParams.get('token') === token
+  verifyClient: ({ req }, done) => {
+    const allowedOrigins = [...localOrigins(), ...(githubPagesOrigin ? [githubPagesOrigin] : [])];
+    let suppliedToken = '';
+    try { suppliedToken = new URL(req.url, 'http://localhost').searchParams.get('token') || ''; } catch (e) {}
+    const valid = validHost(req.headers.host) &&
+      allowedOrigins.includes(req.headers.origin) &&
+      safeTokenEqual(suppliedToken);
+    done(valid ? true : false, valid ? 101 : 403, valid ? 'Switching Protocols' : 'Forbidden');
+  }
 });
 
 function shellName() {
@@ -110,7 +179,7 @@ function openBrowser(url) {
 }
 
 function onReady() {
-  const url = 'http://127.0.0.1:' + activePort + '/?token=' + token;
+  const url = 'http://127.0.0.1:' + activePort + '/';
   console.log('');
   console.log('  FrontIDE listo:');
   console.log('  ' + url);
