@@ -40,3 +40,16 @@ Desde esa tarjeta también puedes **enviar un error u opinión**; se abre tu cli
 
 El panel **API Keys** está separado de **Agentes** y del **Conector MCP**. Las claves se cifran con AES-256 en tu navegador y no se envían a ningún servidor.
 
+## Frameworks de Backend
+
+El panel **Backend** (barra de actividades) incluye guías de **Express, NestJS, FastAPI, Django, Flask, Laravel, Spring Boot, ASP.NET Core, Go (Gin) y Ruby on Rails**. Para cada uno muestra cómo instalarlo según tu sistema operativo, cómo crearlo/ejecutarlo y cómo conectarlo a tu proyecto (endpoints, CORS y `fetch` desde el frontend). Los comandos se pueden **Copiar** o **Ejecutar en terminal** (requiere el puente conectado).
+
+## Conectar con GitHub
+
+El botón **GitHub** (cabecera) abre un asistente para:
+
+1. Comprobar/instalar GitHub CLI e **iniciar sesión** (`gh auth login`).
+2. Pegar la URL del repositorio y **conectar y subir** (`git init`, `git remote`, `git add`, `git commit`, `git push -u origin main`).
+
+Las acciones se ejecutan en el **Terminal**, así que conéctalo primero al puente local.
+

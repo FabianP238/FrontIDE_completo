@@ -143,6 +143,10 @@
 
     <!-- Derecha: Controles Live Server -->
     <div class="flex items-center gap-2">
+      <button id="btn-github" title="Conectar con GitHub" class="flex items-center gap-1 px-2 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
+        <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline">GitHub</span>
+      </button>
       <button id="btn-show-terms" title="Ver términos de uso" class="flex items-center gap-1 px-2 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
         <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
         <span class="hidden lg:inline">Términos</span>
@@ -181,7 +185,7 @@
   <div class="flex flex-1 min-h-0 w-full overflow-hidden">
 
     <!-- ACTIVITY BAR (IZQUIERDA EXTREMA) -->
-    <aside class="w-12 bg-[#333333] border-r border-[#3e3e42] flex flex-col items-center py-2 gap-1 shrink-0">
+    <aside class="w-12 bg-[#333333] border-r border-[#3e3e42] flex flex-col items-center py-2 gap-1 shrink-0 overflow-y-auto">
       <button data-panel="explorer" class="activity-btn active w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Explorador de Archivos">
         <i data-lucide="files" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Archivos</span>
@@ -197,6 +201,10 @@
       <button data-panel="apikeys" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="API Keys (Cifradas)">
         <i data-lucide="key-round" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">API Keys</span>
+      </button>
+      <button data-panel="backend" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Frameworks de Backend">
+        <i data-lucide="server" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">Backend</span>
       </button>
       <button data-panel="skills" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Mis Skills">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -313,6 +321,21 @@
           <p class="text-[10px] text-[#858585] leading-relaxed">Se cifran con AES-256 en tu navegador. No se envían a ningún servidor.</p>
         </div>
         <div id="apikeys-list" class="flex-1 overflow-y-auto p-2 space-y-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- VISTA: FRAMEWORKS DE BACKEND -->
+      <div id="panel-backend" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="server" class="w-3.5 h-3.5 text-violet-400"></i> Frameworks de Backend</span>
+        </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] space-y-1.5 shrink-0 text-[11px]">
+          <div class="flex gap-1">
+            <select id="backend-which" class="flex-1 px-1.5 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white"></select>
+            <select id="backend-os" class="w-24 px-1.5 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white"><option value="win">Windows</option><option value="mac">macOS</option><option value="lin">Linux</option></select>
+          </div>
+          <p class="text-[10px] text-[#858585] leading-relaxed">Elige un framework para ver cómo instalarlo, ejecutarlo y conectarlo a tu proyecto.</p>
+        </div>
+        <div id="backend-body" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
       </div>
 
       <!-- VISTA 6: SKILLS -->
@@ -517,18 +540,18 @@
   </div>
 
   <!-- TARJETA DE BIENVENIDA / ONBOARDING OBLIGATORIO -->
-  <div id="welcome-gate" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
-    <div class="bg-[#252526] border border-[#454545] rounded-md w-full max-w-lg shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="welcome-gate" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+    <div class="bg-[#252526] border border-[#454545] rounded-md w-full max-w-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-4 py-3 bg-[#2d2d2d] border-b border-[#3e3e42] flex items-center gap-2">
         <img src="favicon.ico" alt="FrontIDE" class="w-5 h-5 rounded" />
         <h3 class="text-sm font-semibold text-white">Bienvenido a FrontIDE</h3>
       </div>
-      <div class="p-4 space-y-4 text-xs overflow-y-auto">
+      <div class="p-5 space-y-4 text-xs overflow-y-auto">
         <p class="text-[#cccccc] leading-relaxed">Antes de empezar, completa estos pasos obligatorios. FrontIDE trabaja con datos sensibles (API keys, MCP y terminal), por eso requiere la app instalada y tu permiso.</p>
 
         <div class="space-y-2">
           <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">1</span> Términos de uso</div>
-          <div id="wg-terms" class="h-28 overflow-y-auto text-[11px] text-[#bbbbbb] leading-relaxed bg-[#1e1e1e] border border-[#3e3e42] rounded p-2 space-y-1"></div>
+          <div id="wg-terms" class="h-40 overflow-y-auto text-[11px] text-[#bbbbbb] leading-relaxed bg-[#1e1e1e] border border-[#3e3e42] rounded p-2 space-y-1"></div>
           <label class="flex items-start gap-2 cursor-pointer">
             <input id="wg-accept" type="checkbox" class="mt-0.5 accent-[#007acc]" />
             <span class="text-[11px] text-[#cccccc]">He leído y acepto los términos de uso.</span>
@@ -666,7 +689,7 @@
     // MODAL DIALOG HELPER (SIN ALERT NI CONFIRM NATIVOS)
     // ----------------------------------------------------------------------------
     const Modal = {
-      open({ title, bodyHtml, confirmText = 'Aceptar', onConfirm, showCancel = true }) {
+      open({ title, bodyHtml, confirmText = 'Aceptar', onConfirm, showCancel = true, onRender }) {
         const modal = document.getElementById('app-modal');
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-body').innerHTML = bodyHtml;
@@ -693,6 +716,10 @@
             close();
           }
         };
+
+        if (typeof onRender === 'function') {
+          try { onRender(modal); } catch (e) { console.error('onRender:', e); }
+        }
 
         const firstInput = modal.querySelector('input, textarea, select');
         if (firstInput) {
@@ -3125,6 +3152,349 @@ console.log('Aplicación inicializada correctamente');`
       }
     };
 
+    // ----------------------------------------------------------------------------
+    // FRAMEWORKS DE BACKEND (INSTALAR, EJECUTAR Y USAR EN EL PROYECTO)
+    // ----------------------------------------------------------------------------
+    const BACKEND_FRAMEWORKS = {
+      express: {
+        name: 'Express (Node.js)',
+        lang: 'JavaScript / Node.js',
+        docs: 'https://expressjs.com/',
+        desc: 'Framework minimalista y el más usado para crear APIs y servidores web con Node.js.',
+        note: 'Express no incluye CORS por defecto: instala `cors` y úsalo para que tu frontend pueda llamar la API.',
+        install: {
+          win: [['Crear carpeta', 'mkdir mi-api'], ['Entrar', 'cd mi-api'], ['Inicializar proyecto', 'npm init -y'], ['Instalar Express + CORS', 'npm install express cors']],
+          mac: [['Crear carpeta', 'mkdir mi-api'], ['Entrar', 'cd mi-api'], ['Inicializar proyecto', 'npm init -y'], ['Instalar Express + CORS', 'npm install express cors']],
+          lin: [['Crear carpeta', 'mkdir mi-api'], ['Entrar', 'cd mi-api'], ['Inicializar proyecto', 'npm init -y'], ['Instalar Express + CORS', 'npm install express cors']]
+        },
+        run: [['Ejecutar servidor', 'node server.js'], ['Recarga automática (nodemon)', 'npx nodemon server.js']],
+        use: [
+          ['server.js', `const express = require('express');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.get('/api/hola', (req, res) => res.json({ ok: true, msg: 'Hola' }));
+app.listen(3000, () => console.log('http://localhost:3000'));`],
+          ['Consumir desde el frontend', `fetch('http://localhost:3000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      nest: {
+        name: 'NestJS',
+        lang: 'TypeScript / Node.js',
+        docs: 'https://docs.nestjs.com/',
+        desc: 'Framework estructurado y escalable para Node.js, con inyección de dependencias y arquitectura modular.',
+        note: 'Activa CORS en src/main.ts para permitir llamadas desde tu frontend.',
+        install: {
+          win: [['Instalar CLI', 'npm install -g @nestjs/cli'], ['Crear proyecto', 'nest new mi-api'], ['Entrar', 'cd mi-api']],
+          mac: [['Instalar CLI', 'npm install -g @nestjs/cli'], ['Crear proyecto', 'nest new mi-api'], ['Entrar', 'cd mi-api']],
+          lin: [['Instalar CLI', 'sudo npm install -g @nestjs/cli'], ['Crear proyecto', 'nest new mi-api'], ['Entrar', 'cd mi-api']]
+        },
+        run: [['Modo desarrollo', 'npm run start:dev'], ['Modo producción', 'npm run start:prod']],
+        use: [
+          ['Controlador (src/app.controller.ts)', `import { Controller, Get } from '@nestjs/common';
+
+@Controller('api')
+export class AppController {
+  @Get('hola')
+  hola() { return { ok: true, msg: 'Hola' }; }
+}`],
+          ['Habilitar CORS (src/main.ts)', `app.enableCors();`],
+          ['Consumir desde el frontend', `fetch('http://localhost:3000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      fastapi: {
+        name: 'FastAPI',
+        lang: 'Python',
+        docs: 'https://fastapi.tiangolo.com/',
+        desc: 'Framework moderno y rápido para APIs en Python, con validación automática y documentación interactiva.',
+        note: 'Añade CORSMiddleware para permitir peticiones desde tu frontend.',
+        install: {
+          win: [['Entorno virtual', 'python -m venv venv'], ['Activar', 'venv\\Scripts\\activate'], ['Instalar', 'pip install fastapi uvicorn']],
+          mac: [['Entorno virtual', 'python3 -m venv venv'], ['Activar', 'source venv/bin/activate'], ['Instalar', 'pip install fastapi uvicorn']],
+          lin: [['Entorno virtual', 'python3 -m venv venv'], ['Activar', 'source venv/bin/activate'], ['Instalar', 'pip install fastapi uvicorn']]
+        },
+        run: [['Servidor con recarga', 'uvicorn main:app --reload'], ['Documentación interactiva', 'abre http://localhost:8000/docs']],
+        use: [
+          ['main.py', `from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=['*'], allow_methods=['*'], allow_headers=['*'])
+
+@app.get('/api/hola')
+def hola():
+    return {'ok': True, 'msg': 'Hola'}`],
+          ['Consumir desde el frontend', `fetch('http://localhost:8000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      django: {
+        name: 'Django',
+        lang: 'Python',
+        docs: 'https://www.djangoproject.com/',
+        desc: 'Framework completo de Python con ORM, panel de administración y todo lo necesario para apps web.',
+        note: 'Para CORS instala `django-cors-headers` y añádelo en INSTALLED_APPS y MIDDLEWARE.',
+        install: {
+          win: [['Instalar', 'pip install django'], ['Crear proyecto', 'django-admin startproject mi_api'], ['Entrar', 'cd mi_api'], ['Crear app', 'python manage.py startapp core']],
+          mac: [['Instalar', 'pip3 install django'], ['Crear proyecto', 'django-admin startproject mi_api'], ['Entrar', 'cd mi_api'], ['Crear app', 'python3 manage.py startapp core']],
+          lin: [['Instalar', 'pip3 install django'], ['Crear proyecto', 'django-admin startproject mi_api'], ['Entrar', 'cd mi_api'], ['Crear app', 'python3 manage.py startapp core']]
+        },
+        run: [['Migrar base de datos', 'python manage.py migrate'], ['Servidor de desarrollo', 'python manage.py runserver']],
+        use: [
+          ['Vista (core/views.py)', `from django.http import JsonResponse
+
+def hola(request):
+    return JsonResponse({'ok': True, 'msg': 'Hola'})`],
+          ['Ruta (mi_api/urls.py)', `from django.urls import path
+from core.views import hola
+
+urlpatterns = [path('api/hola', hola)]`],
+          ['CORS (instalar)', `pip install django-cors-headers`]
+        ]
+      },
+      flask: {
+        name: 'Flask',
+        lang: 'Python',
+        docs: 'https://flask.palletsprojects.com/',
+        desc: 'Microframework ligero y flexible de Python, ideal para APIs y proyectos pequeños o medianos.',
+        note: 'Usa Flask-CORS para permitir llamadas desde el navegador.',
+        install: {
+          win: [['Instalar', 'pip install flask flask-cors']],
+          mac: [['Instalar', 'pip3 install flask flask-cors']],
+          lin: [['Instalar', 'pip3 install flask flask-cors']]
+        },
+        run: [['Servidor con debug', 'flask --app app run --debug']],
+        use: [
+          ['app.py', `from flask import Flask, jsonify
+from flask_cors import CORS
+
+app = Flask(__name__)
+CORS(app)
+
+@app.get('/api/hola')
+def hola():
+    return jsonify(ok=True, msg='Hola')`],
+          ['Consumir desde el frontend', `fetch('http://localhost:5000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      laravel: {
+        name: 'Laravel',
+        lang: 'PHP',
+        docs: 'https://laravel.com/docs',
+        desc: 'Framework PHP elegante y completo, con rutas, ORM Eloquent, autenticación y mucho más.',
+        note: 'Requiere PHP y Composer instalados. Configura CORS en config/cors.php.',
+        install: {
+          win: [['Instalar Composer', 'descarga Composer desde getcomposer.org'], ['Crear proyecto', 'composer create-project laravel/laravel mi-api'], ['Entrar', 'cd mi-api']],
+          mac: [['Instalar Composer', 'brew install composer'], ['Crear proyecto', 'composer create-project laravel/laravel mi-api'], ['Entrar', 'cd mi-api']],
+          lin: [['Instalar Composer', 'sudo apt install composer'], ['Crear proyecto', 'composer create-project laravel/laravel mi-api'], ['Entrar', 'cd mi-api']]
+        },
+        run: [['Servidor de desarrollo', 'php artisan serve']],
+        use: [
+          ['Ruta (routes/api.php)', `use Illuminate\\Support\\Facades\\Route;
+
+Route::get('/hola', fn() => response()->json(['ok' => true, 'msg' => 'Hola']));`],
+          ['CORS (config/cors.php)', `paths => ['api/*'], allowed_origins => ['*']`],
+          ['Consumir desde el frontend', `fetch('http://localhost:8000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      spring: {
+        name: 'Spring Boot',
+        lang: 'Java',
+        docs: 'https://spring.io/projects/spring-boot',
+        desc: 'Framework Java para aplicaciones empresariales y APIs robustas, con enorme ecosistema.',
+        note: 'Requiere Java 17 o superior. Puedes generar el proyecto en start.spring.io.',
+        install: {
+          win: [['Generar proyecto', 'abre https://start.spring.io'], ['Descargar', 'descomprime el .zip en tu carpeta']],
+          mac: [['Generar proyecto', 'abre https://start.spring.io'], ['Descargar', 'unzip demo.zip']],
+          lin: [['Generar proyecto', 'abre https://start.spring.io'], ['Descargar', 'unzip demo.zip']]
+        },
+        run: [['Ejecutar (Windows)', '.\\mvnw spring-boot:run'], ['Ejecutar (mac/Linux)', './mvnw spring-boot:run']],
+        use: [
+          ['Controlador', `@RestController
+@RequestMapping("/api")
+public class HolaController {
+  @GetMapping("/hola")
+  public Map<String, Object> hola() {
+    return Map.of("ok", true, "msg", "Hola");
+  }
+}`],
+          ['CORS', `@CrossOrigin(origins = "*")`]
+        ]
+      },
+      dotnet: {
+        name: 'ASP.NET Core',
+        lang: 'C# / .NET',
+        docs: 'https://learn.microsoft.com/aspnet/core',
+        desc: 'Framework de Microsoft para APIs y apps web de alto rendimiento con C#.',
+        note: 'Requiere el SDK de .NET instalado (dotnet.microsoft.com).',
+        install: {
+          win: [['Instalar SDK', 'descarga .NET SDK desde dotnet.microsoft.com'], ['Crear API', 'dotnet new webapi -n MiApi'], ['Entrar', 'cd MiApi']],
+          mac: [['Instalar SDK', 'brew install --cask dotnet-sdk'], ['Crear API', 'dotnet new webapi -n MiApi'], ['Entrar', 'cd MiApi']],
+          lin: [['Instalar SDK', 'sudo apt install dotnet-sdk-8.0'], ['Crear API', 'dotnet new webapi -n MiApi'], ['Entrar', 'cd MiApi']]
+        },
+        run: [['Ejecutar', 'dotnet run']],
+        use: [
+          ['Endpoint (Program.cs, Minimal API)', `app.MapGet("/api/hola", () => new { ok = true, msg = "Hola" });`],
+          ['CORS (Program.cs)', `builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
+app.UseCors();`]
+        ]
+      },
+      gin: {
+        name: 'Go (Gin)',
+        lang: 'Go',
+        docs: 'https://gin-gonic.com/docs/',
+        desc: 'Framework web rápido y ligero para Go, ideal para APIs de alto rendimiento.',
+        note: 'Requiere Go instalado. Gin no trae CORS: añade el middleware de gin-contrib/cors si lo necesitas.',
+        install: {
+          win: [['Iniciar módulo', 'go mod init mi-api'], ['Instalar Gin', 'go get github.com/gin-gonic/gin']],
+          mac: [['Iniciar módulo', 'go mod init mi-api'], ['Instalar Gin', 'go get github.com/gin-gonic/gin']],
+          lin: [['Iniciar módulo', 'go mod init mi-api'], ['Instalar Gin', 'go get github.com/gin-gonic/gin']]
+        },
+        run: [['Ejecutar', 'go run main.go']],
+        use: [
+          ['main.go', `package main
+
+import "github.com/gin-gonic/gin"
+
+func main() {
+  r := gin.Default()
+  r.GET("/api/hola", func(c *gin.Context) {
+    c.JSON(200, gin.H{"ok": true, "msg": "Hola"})
+  })
+  r.Run(":8080")
+}`],
+          ['Consumir desde el frontend', `fetch('http://localhost:8080/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      },
+      rails: {
+        name: 'Ruby on Rails',
+        lang: 'Ruby',
+        docs: 'https://guides.rubyonrails.org/',
+        desc: 'Framework Ruby con convención sobre configuración, ideal para APIs y apps completas.',
+        note: 'Requiere Ruby y Rails. Para CORS usa la gema rack-cors en config/initializers/cors.rb.',
+        install: {
+          win: [['Instalar Rails', 'gem install rails'], ['Crear API', 'rails new mi-api --api'], ['Entrar', 'cd mi-api']],
+          mac: [['Instalar Rails', 'gem install rails'], ['Crear API', 'rails new mi-api --api'], ['Entrar', 'cd mi-api']],
+          lin: [['Instalar Rails', 'gem install rails'], ['Crear API', 'rails new mi-api --api'], ['Entrar', 'cd mi-api']]
+        },
+        run: [['Servidor', 'rails server']],
+        use: [
+          ['Ruta (config/routes.rb)', `Rails.application.routes.draw do
+  get '/api/hola', to: proc { [200, {'Content-Type'=>'application/json'}, ['{"ok":true,"msg":"Hola"}']] }
+end`],
+          ['CORS', `gem 'rack-cors' + config/initializers/cors.rb`],
+          ['Consumir desde el frontend', `fetch('http://localhost:3000/api/hola').then(r => r.json()).then(console.log);`]
+        ]
+      }
+    };
+
+    const BackendKit = {
+      init() {
+        const sel = $id('backend-which');
+        if (!sel) return;
+        sel.innerHTML = '';
+        Object.entries(BACKEND_FRAMEWORKS).forEach(([key, f]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = f.name;
+          sel.appendChild(opt);
+        });
+        const ua = navigator.userAgent;
+        $id('backend-os').value = /Mac/i.test(ua) ? 'mac' : /Linux/i.test(ua) ? 'lin' : 'win';
+        sel.addEventListener('change', () => this.render());
+        $id('backend-os').addEventListener('change', () => this.render());
+        this.render();
+      },
+      codeRow(label, code) {
+        const d = document.createElement('div');
+        d.className = 'rounded bg-[#1e1e1e] border border-[#3e3e42] p-2 space-y-1.5';
+        d.innerHTML = `<div class="text-[10px] text-violet-400">${Utils.escapeHtml(label)}</div><pre class="text-[10px] font-mono bg-[#252526] p-1.5 rounded border border-[#333] whitespace-pre-wrap break-words selectable text-[#d4d4d4]">${Utils.escapeHtml(code)}</pre><button class="c w-full py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Copiar</button>`;
+        d.querySelector('.c').onclick = () => Utils.copyToClipboard(code, 'Código copiado');
+        return d;
+      },
+      render() {
+        const key = $id('backend-which').value;
+        const f = BACKEND_FRAMEWORKS[key];
+        const os = $id('backend-os').value;
+        const box = $id('backend-body');
+        if (!f || !box) return;
+        box.innerHTML = '';
+        const h = (t) => { const e = document.createElement('div'); e.className = 'text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] pt-1'; e.textContent = t; box.appendChild(e); };
+        const info = document.createElement('div');
+        info.className = 'text-[11px] text-[#aaaaaa] leading-relaxed';
+        info.innerHTML = `<span class="text-[10px] text-violet-400">${Utils.escapeHtml(f.lang)}</span><br>${Utils.escapeHtml(f.desc)} <a class="text-sky-400 underline" target="_blank" rel="noopener" href="${f.docs}">Documentación oficial</a>`;
+        box.appendChild(info);
+        if (f.note) { const n = document.createElement('p'); n.className = 'text-[10px] text-amber-300/90 leading-relaxed'; n.textContent = f.note; box.appendChild(n); }
+        h('1. Instalar');
+        f.install[os].forEach(([l, c]) => box.appendChild(AgentsKit.cmdRow(l, c)));
+        h('2. Crear / ejecutar');
+        f.run.forEach(([l, c]) => box.appendChild(AgentsKit.cmdRow(l, c)));
+        if (f.use && f.use.length) {
+          h('3. Usarlo en tu proyecto');
+          f.use.forEach(([l, c]) => box.appendChild(this.codeRow(l, c)));
+        }
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // CONECTAR CON GITHUB (LOGIN + REPOSITORIO + PUSH)
+    // ----------------------------------------------------------------------------
+    const GitHubKit = {
+      init() {
+        const btn = $id('btn-github');
+        if (btn) btn.addEventListener('click', () => this.open());
+      },
+      osCmd() {
+        const ua = navigator.userAgent;
+        return /Mac/i.test(ua) ? 'brew install gh' : /Linux/i.test(ua) ? 'sudo apt install -y gh' : 'winget install GitHub.cli';
+      },
+      open() {
+        const body = `
+          <p class="text-[11px] text-[#aaaaaa] leading-relaxed">Conecta este proyecto con GitHub para guardar y subir tu código. Los comandos se ejecutan en el <strong>Terminal</strong>, así que conéctalo primero al puente local (botón Terminal).</p>
+          <div id="gh-status" class="text-[11px] text-[#cccccc] bg-[#1e1e1e] border border-[#3e3e42] rounded p-2">Estado: sin comprobar.</div>
+          <div class="flex gap-2">
+            <button id="gh-check" class="flex-1 py-1.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-xs">Comprobar estado</button>
+            <a href="https://github.com" target="_blank" rel="noopener" class="flex-1 text-center py-1.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-xs">Abrir GitHub</a>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">1. Iniciar sesión</div>
+            <button id="gh-login" class="w-full py-1.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-xs font-medium">Iniciar sesión con GitHub (gh auth login)</button>
+            <button id="gh-install" class="w-full py-1.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-xs">Instalar GitHub CLI si no lo tienes</button>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">2. Conectar repositorio</div>
+            <input id="gh-repo" type="text" placeholder="https://github.com/usuario/repo.git" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white" />
+            <input id="gh-msg" type="text" placeholder="Mensaje del commit (opcional)" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white" />
+            <button id="gh-connect" class="w-full py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-medium">Conectar y subir (init + commit + push)</button>
+          </div>
+          <p class="text-[10px] text-[#858585]">Requiere Git y GitHub CLI instalados. Si ya tenías un remoto, se actualizará la URL.</p>`;
+        Modal.open({ title: 'Conectar con GitHub', bodyHtml: body, showCancel: true, confirmText: 'Cerrar', onRender: () => this.bind() });
+      },
+      bind() {
+        const run = (cmd) => {
+          if (!Term.connected()) { Utils.toast('Conecta primero el Terminal al puente local', 'warn'); return false; }
+          Term.run(cmd); return true;
+        };
+        const setStatus = (t) => { const el = $id('gh-status'); if (el) el.textContent = t; };
+        $id('gh-check').onclick = () => { if (run('gh auth status')) setStatus('Estado: revisa el Terminal (gh auth status).'); };
+        $id('gh-login').onclick = () => { if (run('gh auth login')) setStatus('Iniciando sesión: sigue las instrucciones en el Terminal.'); };
+        $id('gh-install').onclick = () => { run(this.osCmd()); };
+        $id('gh-connect').onclick = () => {
+          const repo = $id('gh-repo').value.trim();
+          const msg = ($id('gh-msg').value.trim() || 'update').replace(/"/g, '');
+          if (!repo) return Utils.toast('Pega la URL del repositorio de GitHub', 'warn');
+          if (!Term.connected()) return Utils.toast('Conecta primero el Terminal al puente local', 'warn');
+          Term.run('git init');
+          Term.run('git remote remove origin');
+          Term.run(`git remote add origin ${repo}`);
+          Term.run('git add -A');
+          Term.run(`git commit -m "${msg}"`);
+          Term.run('git push -u origin main');
+          setStatus('Subiendo cambios... revisa el Terminal.');
+        };
+      }
+    };
+
     const SkillsLibrary = {
       skills: [],
       seedSkills: [
@@ -4415,6 +4785,7 @@ console.log('Aplicación inicializada correctamente');`
         await PromptLibrary.init();
         await SkillsLibrary.init();
         await AgentsKit.init();
+        BackendKit.init();
         await ApiKeyVault.init();
         await McpConnector.init();
         await ExtensionsManager.init();
@@ -4422,6 +4793,7 @@ console.log('Aplicación inicializada correctamente');`
         await VersionHistory.init();
         AppInstaller.init();
         WelcomeGate.init();
+        GitHubKit.init();
 
         // Botones globales de barra superior y explorador
         document.getElementById('btn-new-file').addEventListener('click', () => FileSystemManager.promptCreateFile());
