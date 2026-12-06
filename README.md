@@ -28,10 +28,10 @@ Nota: el navegador no puede abrir un terminal ni instalar programas por sí solo
 
 ## Primer inicio (onboarding obligatorio)
 
-Al abrir FrontIDE aparece una tarjeta que exige completar:
+Al abrir FrontIDE aparece una tarjeta de bienvenida:
 
 1. Aceptar los **Términos de uso**.
-2. **Instalar la app** (PWA) o abrirla con `Iniciar-FrontIDE.bat` en `http://127.0.0.1` (bloqueo estricto verificado).
+2. **Instalar la app** (PWA), abrirla con `Iniciar-FrontIDE.bat` en `http://127.0.0.1` o elegir la **versión web**. Para continuar en web, confirma que entiendes y asumes los riesgos relativos a tus datos, credenciales, navegador, red y dispositivo.
 3. **Permitir el terminal** (se guarda en el navegador).
 
 Desde esa tarjeta también puedes **enviar un error u opinión**; se abre tu cliente de correo. Configura el destinatario en la constante `FEEDBACK_EMAIL` dentro de `index.html`.

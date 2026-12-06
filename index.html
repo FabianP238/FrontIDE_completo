@@ -99,7 +99,6 @@
     @media (max-width: 1023px) {
       header { overflow-x: auto; overflow-y: hidden; }
       header > div { flex-shrink: 0; }
-      #btn-format-code span,
       #btn-save-now span,
       #btn-stop-server span,
       #db-status-badge { display: none; }
@@ -185,12 +184,8 @@
       </div>
     </div>
 
-    <!-- Centro: Estado de Guardado y Formateo -->
+    <!-- Centro: Estado de Guardado -->
     <div class="flex items-center gap-2">
-      <button id="btn-format-code" title="Formatear archivo activo con Prettier (Alt+Shift+F)" class="flex items-center gap-1 px-2.5 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
-        <i data-lucide="align-left" class="w-3.5 h-3.5 text-sky-400"></i>
-        <span>Formatear (Prettier)</span>
-      </button>
       <button id="btn-save-now" title="Guardar en IndexedDB (Ctrl+S)" class="flex items-center gap-1 px-2.5 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
         <i data-lucide="save" class="w-3.5 h-3.5 text-emerald-400"></i>
         <span>Guardar</span>
@@ -668,7 +663,7 @@
         <h3 class="text-sm font-semibold text-white">Bienvenido a FrontIDE</h3>
       </div>
       <div class="p-5 space-y-4 text-xs overflow-y-auto">
-        <p class="text-[#cccccc] leading-relaxed">Antes de empezar, completa estos pasos obligatorios. FrontIDE trabaja con datos sensibles (API keys, MCP y terminal), por eso requiere la app instalada y tu permiso.</p>
+        <p class="text-[#cccccc] leading-relaxed">Antes de empezar, completa estos pasos. FrontIDE trabaja con datos sensibles (API keys, MCP y terminal), así que revisa los términos y concede los permisos que necesites.</p>
 
         <div class="space-y-2">
           <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">1</span> Términos de uso</div>
@@ -680,13 +675,20 @@
         </div>
 
         <div class="space-y-2">
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">2</span> Instalar la app</div>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]"><span class="w-5 h-5 rounded-full bg-[#007acc] text-white flex items-center justify-center text-[10px]">2</span> Instalar la app o usar versión web</div>
           <p id="wg-install-status" class="text-[11px] text-[#aaaaaa] leading-relaxed"></p>
           <div class="flex gap-2">
             <button id="wg-install-btn" class="px-2.5 py-1 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px]">Instalar app</button>
             <button id="wg-recheck-btn" class="px-2.5 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Ya la instalé / Revisar</button>
           </div>
-          <p class="text-[10px] text-[#858585]">Si abriste el archivo directamente, ciérralo y ábrelo con <strong>Iniciar-FrontIDE.bat</strong> para poder instalarla.</p>
+          <div class="space-y-2 rounded border border-amber-700/70 bg-amber-950/30 p-2">
+            <p class="text-[11px] text-amber-200 leading-relaxed"><strong>Aviso importante:</strong> la versión web puede exponer tus archivos, datos y credenciales a riesgos del navegador, la red o el dispositivo. Si eliges esta opción, asumes esos riesgos bajo tu propia responsabilidad.</p>
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input id="wg-web-risk" type="checkbox" class="mt-0.5 accent-[#007acc]" />
+              <span class="text-[11px] text-[#cccccc]">Quiero usar la versión web y acepto estos riesgos bajo mi responsabilidad.</span>
+            </label>
+          </div>
+          <p class="text-[10px] text-[#858585]">Para instalar la app si abriste el archivo directamente, ciérralo y ábrelo con <strong>Iniciar-FrontIDE.bat</strong>.</p>
         </div>
 
         <div class="space-y-2">
@@ -5102,7 +5104,7 @@ end`],
     };
 
     // ----------------------------------------------------------------------------
-    // ONBOARDING OBLIGATORIO: TÉRMINOS, INSTALACIÓN DE APP Y PERMISO DEL TERMINAL
+    // ONBOARDING: TÉRMINOS, ELECCIÓN DE APP/WEB Y PERMISO DEL TERMINAL
     // ----------------------------------------------------------------------------
     const FEEDBACK_EMAIL = ''; // <-- Pon aquí tu correo para recibir errores/opiniones
     const Feedback = {
@@ -5146,8 +5148,10 @@ end`],
 
         $id('wg-accept').checked = localStorage.getItem(this.TERMS_KEY) === 'accepted';
         $id('wg-term-ok').checked = localStorage.getItem('frontide_term_ok') === '1';
+        $id('wg-web-risk').checked = localStorage.getItem('frontide_web_risk_v1') === 'accepted';
         $id('wg-accept').addEventListener('change', () => this.refresh());
         $id('wg-term-ok').addEventListener('change', () => this.refresh());
+        $id('wg-web-risk').addEventListener('change', () => this.refresh());
         $id('wg-install-btn').addEventListener('click', () => this.install());
         $id('wg-recheck-btn').addEventListener('click', () => this.refresh());
         $id('wg-send').addEventListener('click', () => this.sendFeedback());
@@ -5183,13 +5187,16 @@ end`],
       refresh() {
         const accepted = $id('wg-accept').checked;
         const termOk = $id('wg-term-ok').checked;
-        const appOk = this.isAppReady();
+        const webRiskOk = $id('wg-web-risk').checked;
+        const appOk = this.isAppReady() || webRiskOk;
         const standalone = this.isStandalone();
         const status = $id('wg-install-status');
         const installBtn = $id('wg-install-btn');
         installBtn.classList.remove('hidden');
         if (standalone) {
           status.innerHTML = '<span class="text-emerald-400">✓ App instalada y abierta en modo aplicación.</span>';
+        } else if (webRiskOk) {
+          status.innerHTML = '<span class="text-amber-300">✓ Versión web seleccionada; confirmaste que asumes los riesgos.</span>';
         } else if (appOk) {
           status.innerHTML = 'Abierta en localhost. Puedes instalarla como aplicación con el botón "Instalar app".';
         } else if (location.protocol === 'file:') {
@@ -5207,6 +5214,7 @@ end`],
       finish() {
         localStorage.setItem(this.TERMS_KEY, 'accepted');
         localStorage.setItem('frontide_term_ok', '1');
+        if ($id('wg-web-risk').checked) localStorage.setItem('frontide_web_risk_v1', 'accepted');
         sessionStorage.setItem('frontide_term_ok', '1');
         Term.permitted = true;
         this.el.classList.add('hidden');
@@ -5275,7 +5283,6 @@ end`],
           FileSystemManager.renderTree();
         });
 
-        document.getElementById('btn-format-code').addEventListener('click', () => EditorManager.formatCurrentCode());
         document.getElementById('btn-save-now').addEventListener('click', () => EditorManager.saveActiveFile(true));
 
         document.getElementById('btn-new-project').addEventListener('click', () => {
