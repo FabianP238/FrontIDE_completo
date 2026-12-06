@@ -4,12 +4,30 @@ import { getAllFromIndexedDb, putInIndexedDb } from '../js/modules/storage.js';
 import { VAULT_VERSION, PBKDF2_ITERATIONS, payloadIterations, isSupportedPayload } from '../js/modules/vault.js';
 import { quotePowerShell, quoteBash, parseMcpCommand } from '../js/modules/terminal.js';
 import { isSafeMcpHttpTarget } from '../js/modules/mcp.js';
+import JSZip from 'jszip';
 
 describe('workspace paths', () => {
   it('normalizes valid paths and rejects traversal', () => {
     expect(normalizeWorkspacePath('css\\styles.css')).toBe('css/styles.css');
     expect(normalizeWorkspacePath('../secret.txt')).toBe('');
     expect(normalizeWorkspacePath('folder/../secret.txt')).toBe('');
+  });
+
+  describe('ZIP import/export', () => {
+    it('creates a ZIP and rejects a traversal entry before importing', async () => {
+      const zip = new JSZip();
+      zip.file('src/app.js', 'console.log("ok")');
+      const blob = await zip.generateAsync({ type: 'nodebuffer' });
+      const loaded = await JSZip.loadAsync(blob);
+      const entries = Object.keys(loaded.files);
+      expect(entries).toContain('src/app.js');
+
+      const unsafe = new JSZip();
+      unsafe.file('../secret.txt', 'secret');
+      const unsafeLoaded = await JSZip.loadAsync(await unsafe.generateAsync({ type: 'nodebuffer' }));
+      const unsafeEntries = Object.keys(unsafeLoaded.files);
+      expect(unsafeEntries.every(name => isSafeZipEntry(name))).toBe(false);
+    });
   });
 
   it('rejects unsafe ZIP entries', () => {

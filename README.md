@@ -1,5 +1,53 @@
 # FrontIDE + Terminal + Agentes IA
 
+> **Aviso importante:** la versión web publicada en GitHub Pages no incluye el terminal real ni el puente WebSocket. El terminal solo está disponible al ejecutar FrontIDE con `Iniciar-FrontIDE.bat` o `node bridge/frontide-bridge.js` en `http://127.0.0.1`.
+
+## Modelo de amenazas
+
+- El contenido creado en la vista previa se ejecuta en un `iframe` aislado sin `allow-same-origin`. La consola usa `postMessage` con origen, esquema y límite de tamaño validados.
+- El puente local acepta solo `Host` `127.0.0.1:<puerto>` o `localhost:<puerto>`, exige un token aleatorio y valida el `Origin` de WebSocket. Limita las rutas públicas a los recursos de la aplicación y a la carpeta de trabajo; bloquea `.git` y `bridge/`.
+- Los archivos y rutas de usuario se mantienen dentro de IndexedDB y se validan antes de crear/importar archivos. Las rutas ZIP que contienen `..` se rechazan.
+- Las API keys y tokens MCP se cifran con AES-GCM y PBKDF2. Los payloads conservan versión e iteraciones para admitir claves antiguas.
+- Los comandos de Git y MCP pasan por validación y entrecomillado; no se deben introducir metacaracteres de shell.
+- GitHub Pages puede conectarse al puente solo si se configura explícitamente el origen permitido.
+
+Configuración opcional del origen publicado:
+
+```powershell
+$env:FRONTIDE_GITHUB_PAGES_ORIGIN="https://usuario.github.io"
+node bridge/frontide-bridge.js ./mi-proyecto
+```
+
+## Configurar el correo de soporte
+
+El destinatario de Ayuda está definido una sola vez en `index.html`:
+
+```javascript
+const FEEDBACK_EMAIL = ''; // <-- correo@ejemplo.com
+```
+
+Cuando está vacío, Ayuda muestra un aviso visible, deshabilita el envío y nunca abre un `mailto:` vacío.
+
+## Compilar Tailwind
+
+Tailwind ya está compilado en `css/tailwind.css`; no se necesita el CDN en ejecución.
+
+```powershell
+npm install
+npm run build:css
+```
+
+El comando usa `tailwind.config.js` y `css/tailwind.input.css`.
+
+## Ejecutar pruebas
+
+```powershell
+npm install
+npm test
+```
+
+Las pruebas cubren IndexedDB, rutas ZIP con `../`, cifrado y compatibilidad de PBKDF2, validación de comandos y rechazo de Host/rutas bloqueadas del puente.
+
 ## Inicio rápido (un doble clic)
 
 1. Ejecuta `Iniciar-FrontIDE.bat`.
