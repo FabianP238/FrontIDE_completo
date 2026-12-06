@@ -65,6 +65,24 @@ const staticFiles = new Set([
 ]);
 
 const server = http.createServer((req, res) => {
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com",
+    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data: https://cdnjs.cloudflare.com",
+    `connect-src 'self' https: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:${activePort} ws://localhost:${activePort}`,
+    "frame-src 'self' https: blob:",
+    "worker-src 'self' blob: https://cdnjs.cloudflare.com",
+    "manifest-src 'self'",
+    "form-action 'self' https:",
+    "frame-ancestors 'self'"
+  ].join('; '));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+
   if (!validHost(req.headers.host)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Forbidden host');
