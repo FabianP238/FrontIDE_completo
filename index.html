@@ -780,6 +780,20 @@
         document.body.removeChild(textarea);
       },
 
+      shellQuote(value, os) {
+        const text = String(value);
+        return os === 'win' ? "'" + text.replace(/'/g, "''") + "'" : "'" + text.replace(/'/g, "'\\''") + "'";
+      },
+
+      parseMcpCommand(target) {
+        const text = String(target || '').trim();
+        if (!text || text.length > 500 || !/^[A-Za-z0-9_./:@-]+(?:\s+[A-Za-z0-9_./:@-]+)*$/.test(text)) return null;
+        const parts = text.split(/\s+/);
+        if (!/^(npx|node|python|python3|uvx|docker|deno|bun)(?:\.cmd)?$/i.test(parts[0])) return null;
+        if (parts.some(part => !/^[A-Za-z0-9_./:@-]+$/.test(part))) return null;
+        return parts;
+      },
+
       getLanguageFromPath(path) {
         const ext = path.split('.').pop().toLowerCase();
         if (ext === 'html' || ext === 'htm') return 'html';
@@ -3692,14 +3706,24 @@ end`],
         $id('gh-install').onclick = () => { run(this.osCmd()); };
         $id('gh-connect').onclick = () => {
           const repo = $id('gh-repo').value.trim();
-          const msg = ($id('gh-msg').value.trim() || 'update').replace(/"/g, '');
+          const msg = $id('gh-msg').value.trim() || 'update';
+          const repoPart = '[A-Za-z0-9][A-Za-z0-9_.-]*';
+          const repoPattern = new RegExp(`^(?:https://github\\.com/${repoPart}/${repoPart}(?:\\.git)?|git@github\\.com:${repoPart}/${repoPart}(?:\\.git)?|ssh://git@github\\.com/${repoPart}/${repoPart}(?:\\.git)?)$`);
           if (!repo) return Utils.toast('Pega la URL del repositorio de GitHub', 'warn');
+          if (!repoPattern.test(repo) || repo.split('/').some(part => part === '..' || part === '.')) {
+            return Utils.toast('URL inválida. Usa https://github.com/usuario/repositorio(.git) o git@github.com:usuario/repositorio(.git).', 'error');
+          }
+          if (msg.length > 200 || /[;&|`$\r\n]/.test(msg) || /[\u0000-\u001f\u007f]/.test(msg)) {
+            return Utils.toast('El mensaje del commit no puede incluir ;, &, |, `, $, ni saltos de línea (máximo 200 caracteres).', 'error');
+          }
           if (!Term.connected()) return Utils.toast('Conecta primero el Terminal al puente local', 'warn');
+          const os = $id('agent-os').value;
+          const quote = value => Utils.shellQuote(value, os);
           Term.run('git init');
           Term.run('git remote remove origin');
-          Term.run(`git remote add origin ${repo}`);
+          Term.run(`git remote add origin ${quote(repo)}`);
           Term.run('git add -A');
-          Term.run(`git commit -m "${msg}"`);
+          Term.run(`git commit -m ${quote(msg)}`);
           Term.run('git push -u origin main');
           setStatus('Subiendo cambios... revisa el Terminal.');
         };
@@ -4438,6 +4462,10 @@ end`],
             const target = $id('mcp-target').value.trim();
             const token = $id('mcp-token').value.trim();
             if (!name || !target) { Utils.toast('Completa el nombre y la URL o comando', 'warn'); return false; }
+            if (type === 'stdio' && !Utils.parseMcpCommand(target)) {
+              Utils.toast('Comando MCP inválido. Usa un ejecutable permitido (npx, node, python, uvx, docker, deno o bun) y argumentos sin metacaracteres de shell.', 'error');
+              return false;
+            }
             this.servers.push({ id: 'mcp-' + Date.now(), name, type, target, token, status: 'guardado' });
             await this.persist();
             this.render();
@@ -4455,9 +4483,18 @@ end`],
       },
       async connectServer(srv) {
         if (srv.type === 'stdio') {
-          if (Term.connected()) Term.run(srv.target);
+          const parts = Utils.parseMcpCommand(srv.target);
+          if (!parts) {
+            Utils.toast('No se ejecutó el comando MCP: formato inseguro o no compatible.', 'error');
+            return;
+          }
+          if (Term.connected()) {
+            const os = $id('agent-os').value;
+            const args = parts.map(part => Utils.shellQuote(part, os)).join(' ');
+            Term.run((os === 'win' ? '& ' : '') + args);
+          }
           else {
-            const cfg = JSON.stringify({ mcpServers: { [srv.name]: { command: srv.target.split(' ')[0], args: srv.target.split(' ').slice(1) } } }, null, 2);
+            const cfg = JSON.stringify({ mcpServers: { [srv.name]: { command: parts[0], args: parts.slice(1) } } }, null, 2);
             Utils.copyToClipboard(cfg, 'Config JSON mcpServers copiada (o conecta el terminal para ejecutarlo)');
           }
           return;
