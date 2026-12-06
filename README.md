@@ -38,7 +38,17 @@ Desde esa tarjeta también puedes **enviar un error u opinión**; se abre tu cli
 
 ## API Keys
 
-El panel **API Keys** está separado de **Agentes** y del **Conector MCP**. Las claves se cifran con AES-256 en tu navegador y no se envían a ningún servidor.
+El panel **API Keys** tiene su propio apartado (separado de **Agentes** y **MCP**). Las claves se cifran con AES-256 en tu navegador y no se envían a ningún servidor.
+
+## Conector MCP
+
+El **Conector MCP** tiene su propio panel en la barra de actividades (icono de enchufe). Permite conectar servidores MCP por **HTTP/SSE** o por **comando local** (stdio) para dar herramientas a los agentes.
+
+## Bases de datos
+
+El panel **BD** incluye guías de **PostgreSQL, MySQL, MariaDB, SQLite, MongoDB, Redis, SQL Server, Oracle, Supabase y Firebase**: cómo instalarlas/ejecutarlas según tu sistema operativo, cadena de conexión y consola, y comandos de respaldo/exportación (`pg_dump`, `mysqldump`, `sqlite3 .backup`, `mongodump`, `redis-cli SAVE`, `sqlcmd BACKUP`, `expdp`, `supabase db dump`, `firebase firestore:export`).
+
+También permite **crear archivos de ejemplo** en el proyecto (ej. `db/schema.sql`, `db/docker-compose.yml`, `db/.env.example`, `db/mongo-init.js`, `firebase.json`) o **descargarlos** a disco.
 
 ## Frameworks de Backend
 

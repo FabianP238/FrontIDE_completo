@@ -198,6 +198,10 @@
         <i data-lucide="bot" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Agentes</span>
       </button>
+      <button data-panel="mcp" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Conector MCP">
+        <i data-lucide="plug" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">MCP</span>
+      </button>
       <button data-panel="apikeys" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="API Keys (Cifradas)">
         <i data-lucide="key-round" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">API Keys</span>
@@ -205,6 +209,10 @@
       <button data-panel="backend" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Frameworks de Backend">
         <i data-lucide="server" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Backend</span>
+      </button>
+      <button data-panel="database" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Bases de datos">
+        <i data-lucide="database" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">BD</span>
       </button>
       <button data-panel="skills" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Mis Skills">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
@@ -298,13 +306,18 @@
           </form>
           <div id="agent-tasks-list" class="space-y-1 text-[11px]"></div>
         </div>
-        <div class="border-t border-[#3e3e42] bg-[#202021] p-2 space-y-1.5 shrink-0 max-h-40 overflow-y-auto">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5 text-sky-400"></i> Conector MCP</span>
-            <button id="btn-add-mcp" class="px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">+ MCP</button>
-          </div>
-          <div id="mcp-list" class="space-y-1 text-[11px]"></div>
+      </div>
+
+      <!-- VISTA: CONECTOR MCP (SEPARADO DE AGENTES) -->
+      <div id="panel-mcp" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="plug" class="w-3.5 h-3.5 text-sky-400"></i> Conector MCP</span>
+          <button id="btn-add-mcp" class="px-1.5 py-0.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[10px]">+ MCP</button>
         </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] shrink-0">
+          <p class="text-[10px] text-[#858585] leading-relaxed">Conecta servidores MCP (HTTP/SSE o comando local) para dar herramientas a los agentes.</p>
+        </div>
+        <div id="mcp-list" class="flex-1 overflow-y-auto p-2 space-y-1 text-[11px]"></div>
       </div>
 
       <!-- VISTA: API KEYS (SEPARADO DE AGENTES Y MCP) -->
@@ -336,6 +349,21 @@
           <p class="text-[10px] text-[#858585] leading-relaxed">Elige un framework para ver cómo instalarlo, ejecutarlo y conectarlo a tu proyecto.</p>
         </div>
         <div id="backend-body" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+
+      <!-- VISTA: BASES DE DATOS -->
+      <div id="panel-database" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="database" class="w-3.5 h-3.5 text-cyan-400"></i> Bases de datos</span>
+        </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] space-y-1.5 shrink-0 text-[11px]">
+          <div class="flex gap-1">
+            <select id="db-which" class="flex-1 px-1.5 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white"></select>
+            <select id="db-os" class="w-24 px-1.5 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white"><option value="win">Windows</option><option value="mac">macOS</option><option value="lin">Linux</option></select>
+          </div>
+          <p class="text-[10px] text-[#858585] leading-relaxed">Tecnologías de base de datos: instalar, conectar, respaldar y crear archivos de ejemplo.</p>
+        </div>
+        <div id="db-body" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
       </div>
 
       <!-- VISTA 6: SKILLS -->
@@ -665,6 +693,8 @@
         if (ext === 'json') return 'json';
         if (ext === 'svg' || ext === 'xml') return 'xml';
         if (ext === 'md') return 'markdown';
+        if (ext === 'sql') return 'sql';
+        if (ext === 'yml' || ext === 'yaml') return 'yaml';
         return 'plaintext';
       },
 
@@ -2641,7 +2671,7 @@ console.log('Aplicación inicializada correctamente');`
       async importProject(file) {
         try {
           const zip = await JSZip.loadAsync(file);
-          const allowedExt = /\.(html|htm|css|js|mjs|json|svg|txt|md)$/i;
+          const allowedExt = /\.(html|htm|css|js|mjs|json|svg|txt|md|sql|db|sqlite|sqlite3|yml|yaml|env|bak|dmp|conf|rules|csv)$/i;
 
           await StorageDB.clearStore('files');
           await StorageDB.clearStore('folders');
@@ -3492,6 +3522,264 @@ end`],
           Term.run('git push -u origin main');
           setStatus('Subiendo cambios... revisa el Terminal.');
         };
+      }
+    };
+
+    // ----------------------------------------------------------------------------
+    // BASES DE DATOS (INSTALAR, CONECTAR, RESPALDAR Y CREAR ARCHIVOS DE EJEMPLO)
+    // ----------------------------------------------------------------------------
+    const DATABASES = {
+      postgres: {
+        name: 'PostgreSQL',
+        type: 'Relacional (SQL)',
+        docs: 'https://www.postgresql.org/docs/',
+        desc: 'Base de datos relacional robusta y de código abierto, muy usada en producción.',
+        note: 'En Windows añade la carpeta bin de PostgreSQL al PATH para usar psql y pg_dump.',
+        install: {
+          win: [['Instalar', 'winget install PostgreSQL.PostgreSQL'], ['Verificar', 'psql --version']],
+          mac: [['Instalar', 'brew install postgresql@16'], ['Iniciar servicio', 'brew services start postgresql@16']],
+          lin: [['Instalar', 'sudo apt install postgresql postgresql-contrib'], ['Iniciar servicio', 'sudo service postgresql start']]
+        },
+        run: [['Crear base de datos', 'createdb mi_db'], ['Abrir consola', 'psql -d mi_db']],
+        connect: [['Cadena de conexión', 'postgresql://postgres:clave@localhost:5432/mi_db'], ['Consola', 'psql -U postgres -d mi_db']],
+        export: [['Respaldo', 'pg_dump -U postgres mi_db > respaldo.sql'], ['Restaurar', 'psql -U postgres mi_db < respaldo.sql']],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id SERIAL PRIMARY KEY,\n  nombre VARCHAR(100) NOT NULL,\n  email VARCHAR(150) UNIQUE NOT NULL,\n  creado_en TIMESTAMP DEFAULT NOW()\n);\n\nINSERT INTO usuarios (nombre, email) VALUES ('Ana', 'ana@example.com');` },
+          { path: 'db/docker-compose.yml', label: 'Docker Compose', content: `services:\n  postgres:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: clave\n      POSTGRES_DB: mi_db\n    ports:\n      - "5432:5432"\n    volumes:\n      - pgdata:/var/lib/postgresql/data\nvolumes:\n  pgdata:` }
+        ]
+      },
+      mysql: {
+        name: 'MySQL',
+        type: 'Relacional (SQL)',
+        docs: 'https://dev.mysql.com/doc/',
+        desc: 'Base de datos relacional muy popular, rápida y con amplio ecosistema.',
+        note: 'Durante la instalación define la contraseña de root. Usa esa clave en la cadena de conexión.',
+        install: {
+          win: [['Instalar', 'winget install Oracle.MySQL'], ['Verificar', 'mysql --version']],
+          mac: [['Instalar', 'brew install mysql'], ['Iniciar servicio', 'brew services start mysql']],
+          lin: [['Instalar', 'sudo apt install mysql-server'], ['Iniciar servicio', 'sudo service mysql start']]
+        },
+        run: [['Abrir consola', 'mysql -u root -p'], ['Crear base de datos', 'CREATE DATABASE mi_db;']],
+        connect: [['Cadena de conexión', 'mysql://root:clave@localhost:3306/mi_db'], ['Consola', 'mysql -u root -p mi_db']],
+        export: [['Respaldo', 'mysqldump -u root -p mi_db > respaldo.sql'], ['Restaurar', 'mysql -u root -p mi_db < respaldo.sql']],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  nombre VARCHAR(100) NOT NULL,\n  email VARCHAR(150) UNIQUE NOT NULL,\n  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nINSERT INTO usuarios (nombre, email) VALUES ('Ana', 'ana@example.com');` },
+          { path: 'db/docker-compose.yml', label: 'Docker Compose', content: `services:\n  mysql:\n    image: mysql:8\n    environment:\n      MYSQL_ROOT_PASSWORD: clave\n      MYSQL_DATABASE: mi_db\n    ports:\n      - "3306:3306"\n    volumes:\n      - mysqldata:/var/lib/mysql\nvolumes:\n  mysqldata:` }
+        ]
+      },
+      mariadb: {
+        name: 'MariaDB',
+        type: 'Relacional (SQL)',
+        docs: 'https://mariadb.com/kb/en/documentation/',
+        desc: 'Fork de MySQL totalmente compatible, open source y muy usado en servidores Linux.',
+        note: 'Compatible con MySQL; muchos comandos son idénticos.',
+        install: {
+          win: [['Instalar', 'winget install MariaDB.Server']],
+          mac: [['Instalar', 'brew install mariadb'], ['Iniciar servicio', 'brew services start mariadb']],
+          lin: [['Instalar', 'sudo apt install mariadb-server'], ['Iniciar servicio', 'sudo service mariadb start']]
+        },
+        run: [['Abrir consola', 'mariadb -u root -p']],
+        connect: [['Cadena de conexión', 'mysql://root:clave@localhost:3306/mi_db'], ['Consola', 'mariadb -u root -p mi_db']],
+        export: [['Respaldo', 'mariadb-dump -u root -p mi_db > respaldo.sql'], ['Restaurar', 'mariadb -u root -p mi_db < respaldo.sql']],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id INT AUTO_INCREMENT PRIMARY KEY,\n  nombre VARCHAR(100) NOT NULL,\n  email VARCHAR(150) UNIQUE NOT NULL\n);` }
+        ]
+      },
+      sqlite: {
+        name: 'SQLite',
+        type: 'Relacional embebida (archivo)',
+        docs: 'https://www.sqlite.org/docs.html',
+        desc: 'Base de datos en un solo archivo, sin servidor. Ideal para apps locales y prototipos.',
+        note: 'No necesita servidor: toda la base de datos vive en un archivo .db o .sqlite.',
+        install: {
+          win: [['Instalar', 'winget install SQLite.SQLite']],
+          mac: [['Instalar', 'brew install sqlite']],
+          lin: [['Instalar', 'sudo apt install sqlite3']]
+        },
+        run: [['Abrir o crear', 'sqlite3 mi.db'], ['Ejecutar script', 'sqlite3 mi.db < db/schema.sql']],
+        connect: [['Archivo', 'mi.db (sin servidor)'], ['Consola', 'sqlite3 mi.db']],
+        export: [['Respaldo', `sqlite3 mi.db ".backup 'respaldo.db'"`], ['Volcar SQL', `sqlite3 mi.db ".dump" > respaldo.sql`]],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL (SQLite)', content: `CREATE TABLE usuarios (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  nombre TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL,\n  creado_en TEXT DEFAULT CURRENT_TIMESTAMP\n);\n\nINSERT INTO usuarios (nombre, email) VALUES ('Ana', 'ana@example.com');` }
+        ]
+      },
+      mongodb: {
+        name: 'MongoDB',
+        type: 'NoSQL (documentos)',
+        docs: 'https://www.mongodb.com/docs/',
+        desc: 'Base de datos NoSQL orientada a documentos JSON, flexible y escalable.',
+        note: 'Guarda documentos BSON; usa mongosh para la consola y mongodump para respaldos.',
+        install: {
+          win: [['Instalar', 'winget install MongoDB.Server']],
+          mac: [['Instalar', 'brew tap mongodb/brew && brew install mongodb-community'], ['Iniciar servicio', 'brew services start mongodb-community']],
+          lin: [['Instalar', 'sudo apt install mongodb-org'], ['Iniciar servicio', 'sudo service mongod start']]
+        },
+        run: [['Iniciar servidor', 'mongod --dbpath ./data'], ['Consola', 'mongosh']],
+        connect: [['Cadena de conexión', 'mongodb://localhost:27017/mi_db'], ['Consola', 'mongosh "mongodb://localhost:27017/mi_db"']],
+        export: [['Respaldo', 'mongodump --db mi_db --out ./respaldo'], ['Restaurar', 'mongorestore ./respaldo']],
+        files: [
+          { path: 'db/mongo-init.js', label: 'Script de inicio', content: `db = db.getSiblingDB('mi_db');\ndb.usuarios.insertMany([\n  { nombre: 'Ana', email: 'ana@example.com' },\n  { nombre: 'Luis', email: 'luis@example.com' }\n]);` },
+          { path: 'db/docker-compose.yml', label: 'Docker Compose', content: `services:\n  mongo:\n    image: mongo:7\n    ports:\n      - "27017:27017"\n    volumes:\n      - mongodata:/data/db\nvolumes:\n  mongodata:` }
+        ]
+      },
+      redis: {
+        name: 'Redis',
+        type: 'Clave-valor (en memoria)',
+        docs: 'https://redis.io/docs/',
+        desc: 'Almacén clave-valor en memoria, ultrarrápido; se usa como caché, colas y sesiones.',
+        note: 'En Windows puedes usar Memurai (compatible con Redis) o Docker.',
+        install: {
+          win: [['Instalar (compatible)', 'winget install Memurai.MemuraiDeveloper']],
+          mac: [['Instalar', 'brew install redis'], ['Iniciar servicio', 'brew services start redis']],
+          lin: [['Instalar', 'sudo apt install redis-server'], ['Iniciar servicio', 'sudo service redis-server start']]
+        },
+        run: [['Iniciar servidor', 'redis-server'], ['Consola', 'redis-cli']],
+        connect: [['Cadena de conexión', 'redis://localhost:6379'], ['Consola', 'redis-cli -h localhost -p 6379']],
+        export: [['Guardar en disco', 'redis-cli SAVE'], ['Exportar RDB', 'redis-cli --rdb respaldo.rdb']],
+        files: [
+          { path: 'db/docker-compose.yml', label: 'Docker Compose', content: `services:\n  redis:\n    image: redis:7\n    ports:\n      - "6379:6379"\n    volumes:\n      - redisdata:/data\nvolumes:\n  redisdata:` },
+          { path: 'db/redis.conf', label: 'Configuración', content: `port 6379\nappendonly yes\nsave 60 1\ndir /data` }
+        ]
+      },
+      sqlserver: {
+        name: 'SQL Server',
+        type: 'Relacional (SQL)',
+        docs: 'https://learn.microsoft.com/sql/',
+        desc: 'Base de datos relacional de Microsoft, muy usada en entornos empresariales .NET.',
+        note: 'La forma más sencilla en macOS/Linux es con Docker.',
+        install: {
+          win: [['Instalar', 'winget install Microsoft.SQLServer.2022.Developer']],
+          mac: [['Con Docker', `docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Clave12345" -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest`]],
+          lin: [['Con Docker', `docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Clave12345" -p 1433:1433 -d mcr.microsoft.com/mssql/server:2022-latest`]]
+        },
+        run: [['Consola', 'sqlcmd -S localhost -U sa -P Clave12345']],
+        connect: [['Cadena de conexión', 'Server=localhost,1433;Database=mi_db;User Id=sa;Password=Clave12345;'], ['Consola', 'sqlcmd -S localhost -U sa -P Clave12345']],
+        export: [['Respaldo', `sqlcmd -S localhost -U sa -P Clave12345 -Q "BACKUP DATABASE mi_db TO DISK='respaldo.bak'"`]],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id INT IDENTITY(1,1) PRIMARY KEY,\n  nombre NVARCHAR(100) NOT NULL,\n  email NVARCHAR(150) UNIQUE NOT NULL,\n  creado_en DATETIME DEFAULT GETDATE()\n);` },
+          { path: 'db/docker-compose.yml', label: 'Docker Compose', content: `services:\n  sqlserver:\n    image: mcr.microsoft.com/mssql/server:2022-latest\n    environment:\n      ACCEPT_EULA: "Y"\n      MSSQL_SA_PASSWORD: Clave12345\n    ports:\n      - "1433:1433"` }
+        ]
+      },
+      oracle: {
+        name: 'Oracle Database',
+        type: 'Relacional (SQL)',
+        docs: 'https://docs.oracle.com/en/database/',
+        desc: 'Base de datos relacional empresarial de Oracle, orientada a grandes sistemas.',
+        note: 'Para practicar, usa la imagen Docker Oracle XE.',
+        install: {
+          win: [['Con Docker', 'docker run -d -p 1521:1521 -e ORACLE_PASSWORD=clave gvenzl/oracle-xe']],
+          mac: [['Con Docker', 'docker run -d -p 1521:1521 -e ORACLE_PASSWORD=clave gvenzl/oracle-xe']],
+          lin: [['Con Docker', 'docker run -d -p 1521:1521 -e ORACLE_PASSWORD=clave gvenzl/oracle-xe']]
+        },
+        run: [['Consola', 'sqlplus usuario/clave@localhost:1521/XEPDB1']],
+        connect: [['Cadena de conexión', 'oracle://usuario:clave@localhost:1521/XEPDB1'], ['Consola', 'sqlplus usuario/clave@localhost:1521/XEPDB1']],
+        export: [['Exportar (expdp)', 'expdp usuario/clave DIRECTORY=DATA_PUMP_DIR DUMPFILE=respaldo.dmp']],
+        files: [
+          { path: 'db/schema.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id NUMBER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,\n  nombre VARCHAR2(100) NOT NULL,\n  email VARCHAR2(150) UNIQUE NOT NULL\n);` }
+        ]
+      },
+      supabase: {
+        name: 'Supabase',
+        type: 'PostgreSQL en la nube (BaaS)',
+        docs: 'https://supabase.com/docs',
+        desc: 'Backend como servicio sobre PostgreSQL: base de datos, auth, storage y APIs al instante.',
+        note: 'Necesitas una cuenta en supabase.com; el CLI permite trabajar en local y volcar el esquema.',
+        install: {
+          win: [['Instalar CLI', 'npm install -g supabase'], ['Iniciar sesión', 'supabase login']],
+          mac: [['Instalar CLI', 'npm install -g supabase'], ['Iniciar sesión', 'supabase login']],
+          lin: [['Instalar CLI', 'npm install -g supabase'], ['Iniciar sesión', 'supabase login']]
+        },
+        run: [['Iniciar local', 'supabase start'], ['Ver estado', 'supabase status']],
+        connect: [['Variables', 'SUPABASE_URL / SUPABASE_ANON_KEY (ver db/.env.example)'], ['Consola SQL', 'supabase db psql']],
+        export: [['Volcar SQL', 'supabase db dump -f respaldo.sql']],
+        files: [
+          { path: 'db/supabase.sql', label: 'Esquema SQL', content: `CREATE TABLE usuarios (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  nombre TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL,\n  creado_en TIMESTAMPTZ DEFAULT NOW()\n);` },
+          { path: 'db/.env.example', label: 'Variables de entorno', content: `SUPABASE_URL=https://tu-proyecto.supabase.co\nSUPABASE_ANON_KEY=tu_clave_publica` }
+        ]
+      },
+      firebase: {
+        name: 'Firebase (Firestore)',
+        type: 'NoSQL en la nube (BaaS)',
+        docs: 'https://firebase.google.com/docs/firestore',
+        desc: 'Base de datos de documentos en la nube de Google, con SDK para web y móvil.',
+        note: 'Requiere una cuenta de Firebase y el CLI (firebase-tools).',
+        install: {
+          win: [['Instalar CLI', 'npm install -g firebase-tools'], ['Iniciar sesión', 'firebase login']],
+          mac: [['Instalar CLI', 'npm install -g firebase-tools'], ['Iniciar sesión', 'firebase login']],
+          lin: [['Instalar CLI', 'npm install -g firebase-tools'], ['Iniciar sesión', 'firebase login']]
+        },
+        run: [['Inicializar', 'firebase init firestore'], ['Emuladores', 'firebase emulators:start']],
+        connect: [['SDK web', 'firebase.initializeApp({...})'], ['Consola web', 'https://console.firebase.google.com']],
+        export: [['Exportar datos', 'firebase firestore:export ./respaldo'], ['Importar', 'firebase firestore:import ./respaldo']],
+        files: [
+          { path: 'firebase.json', label: 'Configuración', content: `{\n  "firestore": {\n    "rules": "firestore.rules"\n  },\n  "emulators": {\n    "firestore": { "port": 8080 },\n    "ui": { "enabled": true }\n  }\n}` },
+          { path: 'firestore.rules', label: 'Reglas de seguridad', content: `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}` }
+        ]
+      }
+    };
+
+    const DatabaseKit = {
+      init() {
+        const sel = $id('db-which');
+        if (!sel) return;
+        sel.innerHTML = '';
+        Object.entries(DATABASES).forEach(([key, d]) => {
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = d.name;
+          sel.appendChild(opt);
+        });
+        const ua = navigator.userAgent;
+        $id('db-os').value = /Mac/i.test(ua) ? 'mac' : /Linux/i.test(ua) ? 'lin' : 'win';
+        sel.addEventListener('change', () => this.render());
+        $id('db-os').addEventListener('change', () => this.render());
+        this.render();
+      },
+      download(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename.split('/').pop();
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        Utils.toast('Archivo descargado: ' + a.download, 'success');
+      },
+      fileRow(file) {
+        const d = document.createElement('div');
+        d.className = 'rounded bg-[#1e1e1e] border border-[#3e3e42] p-2 space-y-1.5';
+        d.innerHTML = `<div class="text-[10px] text-cyan-400">${Utils.escapeHtml(file.label)}</div><code class="block text-[11px] font-mono bg-[#252526] p-1.5 rounded border border-[#333] break-all selectable">${Utils.escapeHtml(file.path)}</code><div class="flex gap-1"><button class="create flex-1 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px]">Crear en el proyecto</button><button class="dl flex-1 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-[11px]">Descargar</button></div>`;
+        d.querySelector('.create').onclick = () => FileSystemManager.createFile(file.path, file.content);
+        d.querySelector('.dl').onclick = () => this.download(file.path, file.content);
+        return d;
+      },
+      render() {
+        const key = $id('db-which').value;
+        const d = DATABASES[key];
+        const os = $id('db-os').value;
+        const box = $id('db-body');
+        if (!d || !box) return;
+        box.innerHTML = '';
+        const h = (t) => { const e = document.createElement('div'); e.className = 'text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] pt-1'; e.textContent = t; box.appendChild(e); };
+        const info = document.createElement('div');
+        info.className = 'text-[11px] text-[#aaaaaa] leading-relaxed';
+        info.innerHTML = `<span class="text-[10px] text-cyan-400">${Utils.escapeHtml(d.type)}</span><br>${Utils.escapeHtml(d.desc)} <a class="text-sky-400 underline" target="_blank" rel="noopener" href="${d.docs}">Documentación oficial</a>`;
+        box.appendChild(info);
+        if (d.note) { const n = document.createElement('p'); n.className = 'text-[10px] text-amber-300/90 leading-relaxed'; n.textContent = d.note; box.appendChild(n); }
+        h('1. Instalar');
+        d.install[os].forEach(([l, c]) => box.appendChild(AgentsKit.cmdRow(l, c)));
+        h('2. Ejecutar');
+        d.run.forEach(([l, c]) => box.appendChild(AgentsKit.cmdRow(l, c)));
+        h('3. Conectar / usar');
+        d.connect.forEach(([l, c]) => box.appendChild(BackendKit.codeRow(l, c)));
+        h('4. Respaldar / exportar');
+        d.export.forEach(([l, c]) => box.appendChild(AgentsKit.cmdRow(l, c)));
+        if (d.files && d.files.length) {
+          h('5. Crear archivo de ejemplo');
+          d.files.forEach(f => box.appendChild(this.fileRow(f)));
+        }
       }
     };
 
@@ -4488,7 +4776,7 @@ end`],
     // Sincronización bidireccional con una carpeta real del disco (File System Access API: Chrome / Edge)
     const Sync = {
       root: null, timer: null, silent: false, mt: {},
-      exts: /\.(html?|css|js|mjs|json|md|txt|svg)$/i, skip: /^(node_modules|\.git)$/,
+      exts: /\.(html?|css|js|mjs|json|md|txt|svg|sql|db|sqlite|sqlite3|yml|yaml|env|bak|dmp|conf|rules|csv)$/i, skip: /^(node_modules|\.git)$/,
       async link() {
         if (!window.showDirectoryPicker) return Utils.toast('Vincular carpetas requiere Chrome o Edge', 'warn');
         try { this.root = await showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { return; }
@@ -4786,6 +5074,7 @@ end`],
         await SkillsLibrary.init();
         await AgentsKit.init();
         BackendKit.init();
+        DatabaseKit.init();
         await ApiKeyVault.init();
         await McpConnector.init();
         await ExtensionsManager.init();
