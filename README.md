@@ -63,6 +63,12 @@ El botón **GitHub** (cabecera) abre un asistente para:
 
 Las acciones se ejecutan en el **Terminal**, así que conéctalo primero al puente local.
 
+## Ayuda y soporte
+
+El panel **Ayuda** (barra de actividades) permite enviar un **error, sugerencia u opinión** por correo (`mailto:`): eliges el tipo, dejas tu correo (opcional) y pulsas **Enviar por correo**. El destino se configura en la constante `FEEDBACK_EMAIL` de `index.html`.
+
+Incluye accesos rápidos a **Instalar app** y **Ver términos de uso**. En la tarjeta de bienvenida, el botón **Instalar app** ahora se muestra siempre que la app no esté abierta en modo aplicación (aunque estés en localhost).
+
 ## Responsive (escritorio)
 
 El layout está pensado para **1024px o más**. Por debajo de 1024px:

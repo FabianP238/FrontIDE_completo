@@ -282,6 +282,10 @@
         <i data-lucide="puzzle" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Ext.</span>
       </button>
+      <button data-panel="help" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Ayuda y soporte">
+        <i data-lucide="circle-help" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">Ayuda</span>
+      </button>
       <button data-panel="history" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Historial y Recuperación">
         <i data-lucide="history" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Historial</span>
@@ -477,6 +481,32 @@
           </select>
         </div>
         <div id="history-list-container" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+
+      <!-- VISTA 9: AYUDA Y SOPORTE -->
+      <div id="panel-help" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center justify-between shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Ayuda y soporte</span>
+        </div>
+        <div class="flex-1 overflow-y-auto p-3 space-y-3">
+          <p class="text-[11px] text-[#aaaaaa] leading-relaxed">¿Encontraste un error o tienes una sugerencia? Escríbenos y se abrirá tu cliente de correo con el mensaje listo.</p>
+          <div class="space-y-2">
+            <select id="help-type" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none">
+              <option value="Error">Error / fallo</option>
+              <option value="Sugerencia">Sugerencia</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <input id="help-email" type="email" placeholder="Tu correo (opcional)" class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white focus:outline-none focus:border-[#007acc]" />
+            <textarea id="help-msg" rows="5" placeholder="Describe el problema o tu idea..." class="w-full px-2 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-xs text-white resize-none focus:outline-none focus:border-[#007acc]"></textarea>
+            <button id="help-send" class="w-full px-2.5 py-1.5 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-xs font-medium">Enviar por correo</button>
+          </div>
+          <div class="border-t border-[#3e3e42] pt-3 space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb]">Acciones rápidas</div>
+            <button id="help-install-btn" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-xs"><i data-lucide="download" class="w-3.5 h-3.5"></i> Instalar app</button>
+            <button id="help-terms-btn" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white text-xs"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Ver términos de uso</button>
+          </div>
+          <p class="text-[10px] text-[#858585] leading-relaxed">Si el correo no se abre, revisa que tu equipo tenga un cliente de correo configurado. También puedes copiar el mensaje y enviarlo manualmente.</p>
+        </div>
       </div>
 
     </aside>
@@ -4872,30 +4902,30 @@ end`],
           this.deferredPrompt = e;
         });
 
-        const triggerDownload = async () => {
-          if (this.deferredPrompt) {
-            this.deferredPrompt.prompt();
-            await this.deferredPrompt.userChoice;
-            this.deferredPrompt = null;
-            return;
-          }
-          const isHttp = location.protocol.startsWith('http');
-          Modal.open({
-            title: 'Instalar FrontIDE como App Web',
-            bodyHtml: isHttp
-              ? `<p class="text-xs text-[#cccccc] leading-relaxed">Para instalar FrontIDE como aplicación con su <code>favicon.ico</code>:</p>
-                 <ul class="text-xs text-[#aaaaaa] list-disc pl-4 space-y-1">
-                   <li>Haz clic en el icono <strong>Instalar</strong> en la barra de direcciones de Chrome/Edge.</li>
-                   <li>O abre el menú del navegador (<strong>⋮</strong>) → <strong>Guardar y compartir</strong> → <strong>Instalar página como aplicación</strong>.</li>
-                 </ul>`
-              : `<p class="text-xs text-[#cccccc] leading-relaxed">Los navegadores no permiten instalar una App Web desde <code>file://</code>.</p>
-                 <p class="text-xs text-[#aaaaaa]">Abre <strong>Iniciar-FrontIDE.bat</strong> (o ejecuta <code>node bridge\\frontide-bridge.js</code>) para abrir FrontIDE en <code>http://127.0.0.1:5501</code> y luego pulsa aquí para instalarla como App Web.</p>`,
-            confirmText: 'Entendido',
-            onConfirm: () => {}
-          });
-        };
-        if ($id('btn-brand-download')) $id('btn-brand-download').addEventListener('click', triggerDownload);
-        if ($id('btn-activity-download')) $id('btn-activity-download').addEventListener('click', triggerDownload);
+        if ($id('btn-brand-download')) $id('btn-brand-download').addEventListener('click', () => this.installApp());
+        if ($id('btn-activity-download')) $id('btn-activity-download').addEventListener('click', () => this.installApp());
+      },
+      async installApp() {
+        if (this.deferredPrompt) {
+          this.deferredPrompt.prompt();
+          await this.deferredPrompt.userChoice;
+          this.deferredPrompt = null;
+          return;
+        }
+        const isHttp = location.protocol.startsWith('http');
+        Modal.open({
+          title: 'Instalar FrontIDE como App Web',
+          bodyHtml: isHttp
+            ? `<p class="text-xs text-[#cccccc] leading-relaxed">Para instalar FrontIDE como aplicación con su <code>favicon.ico</code>:</p>
+               <ul class="text-xs text-[#aaaaaa] list-disc pl-4 space-y-1">
+                 <li>Haz clic en el icono <strong>Instalar</strong> en la barra de direcciones de Chrome/Edge.</li>
+                 <li>O abre el menú del navegador (<strong>⋮</strong>) → <strong>Guardar y compartir</strong> → <strong>Instalar página como aplicación</strong>.</li>
+               </ul>`
+            : `<p class="text-xs text-[#cccccc] leading-relaxed">Los navegadores no permiten instalar una App Web desde <code>file://</code>.</p>
+               <p class="text-xs text-[#aaaaaa]">Abre <strong>Iniciar-FrontIDE.bat</strong> (o ejecuta <code>node bridge\\frontide-bridge.js</code>) para abrir FrontIDE en <code>http://127.0.0.1:5501</code> y luego pulsa aquí para instalarla como App Web.</p>`,
+          confirmText: 'Entendido',
+          onConfirm: () => {}
+        });
       }
     };
 
@@ -5075,6 +5105,17 @@ end`],
     // ONBOARDING OBLIGATORIO: TÉRMINOS, INSTALACIÓN DE APP Y PERMISO DEL TERMINAL
     // ----------------------------------------------------------------------------
     const FEEDBACK_EMAIL = ''; // <-- Pon aquí tu correo para recibir errores/opiniones
+    const Feedback = {
+      send(message, email, type = 'Error/Opinión') {
+        const msg = String(message || '').trim();
+        const from = String(email || '').trim();
+        if (!msg) { Utils.toast('Escribe un mensaje antes de enviar', 'warn'); return false; }
+        const subject = encodeURIComponent('FrontIDE — ' + type);
+        const body = encodeURIComponent(msg + (from ? '\n\nContacto: ' + from : '') + '\n\n— Enviado desde FrontIDE');
+        window.location.href = 'mailto:' + (FEEDBACK_EMAIL || '') + '?subject=' + subject + '&body=' + body;
+        return true;
+      }
+    };
     const TERMS_VERSION = '1';
     const TERMS_HTML = [
       '<p><strong>1.</strong> FrontIDE es una herramienta de desarrollo que se ejecuta en tu navegador. Tus archivos y claves se guardan localmente en tu equipo (IndexedDB / localStorage).</p>',
@@ -5137,40 +5178,31 @@ end`],
           });
           return;
         }
-        if (location.protocol === 'file:') {
-          Utils.toast('Abre FrontIDE con Iniciar-FrontIDE.bat para poder instalar la app', 'warn');
-        } else {
-          Utils.toast('Usa el menú del navegador: Instalar aplicación', 'info');
-        }
+        if (typeof AppInstaller !== 'undefined' && AppInstaller.installApp) AppInstaller.installApp();
       },
       refresh() {
         const accepted = $id('wg-accept').checked;
         const termOk = $id('wg-term-ok').checked;
         const appOk = this.isAppReady();
+        const standalone = this.isStandalone();
         const status = $id('wg-install-status');
         const installBtn = $id('wg-install-btn');
-        if (appOk) {
-          status.innerHTML = '<span class="text-emerald-400">✓ App lista (modo aplicación o localhost).</span>';
-          installBtn.classList.add('hidden');
+        installBtn.classList.remove('hidden');
+        if (standalone) {
+          status.innerHTML = '<span class="text-emerald-400">✓ App instalada y abierta en modo aplicación.</span>';
+        } else if (appOk) {
+          status.innerHTML = 'Abierta en localhost. Puedes instalarla como aplicación con el botón "Instalar app".';
+        } else if (location.protocol === 'file:') {
+          status.innerHTML = '<span class="text-amber-300">Abre la app con Iniciar-FrontIDE.bat (http://127.0.0.1) para poder instalarla.</span>';
+        } else if (this.deferredPrompt) {
+          status.innerHTML = 'Pulsa "Instalar app" para instalarla.';
         } else {
-          installBtn.classList.remove('hidden');
-          if (location.protocol === 'file:') {
-            status.innerHTML = '<span class="text-amber-300">Abre la app con Iniciar-FrontIDE.bat (http://127.0.0.1) para poder instalarla.</span>';
-          } else if (this.deferredPrompt) {
-            status.innerHTML = 'Pulsa "Instalar app" para instalarla.';
-          } else {
-            status.innerHTML = 'Usa el menú del navegador → "Instalar aplicación", luego pulsa "Ya la instalé / Revisar".';
-          }
+          status.innerHTML = 'Usa el menú del navegador → "Instalar aplicación", luego pulsa "Ya la instalé / Revisar".';
         }
         $id('wg-continue').disabled = !(accepted && termOk && appOk);
       },
       sendFeedback() {
-        const msg = $id('wg-msg').value.trim();
-        const email = $id('wg-email').value.trim();
-        if (!msg) { Utils.toast('Escribe un mensaje antes de enviar', 'warn'); return; }
-        const subject = encodeURIComponent('FrontIDE — Error/Opinión');
-        const body = encodeURIComponent(msg + (email ? '\n\nContacto: ' + email : '') + '\n\n— Enviado desde FrontIDE');
-        window.location.href = 'mailto:' + (FEEDBACK_EMAIL || '') + '?subject=' + subject + '&body=' + body;
+        Feedback.send($id('wg-msg').value, $id('wg-email').value, 'Error/Opinión');
       },
       finish() {
         localStorage.setItem(this.TERMS_KEY, 'accepted');
@@ -5179,6 +5211,30 @@ end`],
         Term.permitted = true;
         this.el.classList.add('hidden');
         Utils.toast('¡Listo! Términos aceptados y permisos concedidos.', 'success');
+      }
+    };
+
+    // PANEL DE AYUDA: FEEDBACK POR CORREO, INSTALAR APP Y TÉRMINOS
+    const HelpKit = {
+      init() {
+        const send = $id('help-send');
+        if (send) send.addEventListener('click', () => this.send());
+        const install = $id('help-install-btn');
+        if (install) install.addEventListener('click', () => {
+          if (typeof AppInstaller !== 'undefined' && AppInstaller.installApp) AppInstaller.installApp();
+        });
+        const terms = $id('help-terms-btn');
+        if (terms) terms.addEventListener('click', () => {
+          const gate = $id('welcome-gate');
+          if (gate) {
+            gate.classList.remove('hidden');
+            if (typeof WelcomeGate !== 'undefined') WelcomeGate.refresh();
+          }
+        });
+      },
+      send() {
+        const ok = Feedback.send($id('help-msg').value, $id('help-email').value, $id('help-type').value);
+        if (ok) Utils.toast('Abriendo tu cliente de correo...', 'info');
       }
     };
 
@@ -5209,6 +5265,7 @@ end`],
         AppInstaller.init();
         WelcomeGate.init();
         GitHubKit.init();
+        HelpKit.init();
 
         // Botones globales de barra superior y explorador
         document.getElementById('btn-new-file').addEventListener('click', () => FileSystemManager.promptCreateFile());
