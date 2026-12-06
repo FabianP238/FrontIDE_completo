@@ -4424,7 +4424,19 @@ end`],
       async init() {
         const allMeta = await StorageDB.getAll('meta');
         const found = allMeta.find(m => m.key === this.storeKey);
-        this.servers = found && Array.isArray(found.value) ? found.value : [];
+        let removedPlaintextTokens = false;
+        this.servers = found && Array.isArray(found.value) ? found.value.map(server => {
+          if (typeof server.token === 'string' && server.token) {
+            removedPlaintextTokens = true;
+            const { token, ...safeServer } = server;
+            return { ...safeServer, tokenEncrypted: null };
+          }
+          return server;
+        }) : [];
+        if (removedPlaintextTokens) {
+          await this.persist();
+          Utils.toast('Se eliminó un token MCP que estaba guardado sin cifrar. Vuelve a ingresarlo para guardarlo cifrado.', 'warn');
+        }
         $id('btn-add-mcp').addEventListener('click', () => this.openAddModal());
         this.render();
       },
@@ -4454,6 +4466,10 @@ end`],
               <label class="block text-[#bbbbbb] mb-1">Token Bearer (opcional):</label>
               <input id="mcp-token" type="password" placeholder="Opcional" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white font-mono text-xs" />
             </div>
+            <div>
+              <label class="block text-[#bbbbbb] mb-1">Clave maestra para cifrar el token:</label>
+              <input id="mcp-token-pass" type="password" placeholder="Obligatoria si ingresas un token" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white text-xs" />
+            </div>
           `,
           confirmText: 'Guardar MCP',
           onConfirm: async () => {
@@ -4461,12 +4477,18 @@ end`],
             const type = $id('mcp-type').value;
             const target = $id('mcp-target').value.trim();
             const token = $id('mcp-token').value.trim();
+            const tokenPassword = $id('mcp-token-pass').value;
             if (!name || !target) { Utils.toast('Completa el nombre y la URL o comando', 'warn'); return false; }
             if (type === 'stdio' && !Utils.parseMcpCommand(target)) {
               Utils.toast('Comando MCP inválido. Usa un ejecutable permitido (npx, node, python, uvx, docker, deno o bun) y argumentos sin metacaracteres de shell.', 'error');
               return false;
             }
-            this.servers.push({ id: 'mcp-' + Date.now(), name, type, target, token, status: 'guardado' });
+            if (token && !tokenPassword) {
+              Utils.toast('Ingresa una clave maestra para cifrar el token MCP.', 'warn');
+              return false;
+            }
+            const tokenEncrypted = token ? await ApiKeyVault.encryptText(token, tokenPassword) : null;
+            this.servers.push({ id: 'mcp-' + Date.now(), name, type, target, tokenEncrypted, status: 'guardado' });
             await this.persist();
             this.render();
             Utils.toast('MCP guardado', 'success');
@@ -4501,7 +4523,11 @@ end`],
         }
         try {
           const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' };
-          if (srv.token) headers['Authorization'] = 'Bearer ' + srv.token;
+          if (srv.tokenEncrypted) {
+            const token = await this.unlockToken(srv);
+            if (token === null) return;
+            headers['Authorization'] = 'Bearer ' + token;
+          }
           const res = await fetch(srv.target, {
             method: 'POST',
             headers,
@@ -4517,6 +4543,35 @@ end`],
           this.render();
           Utils.toast(`No se pudo conectar a ${srv.name}: ${err.message}`, 'error');
         }
+      },
+      unlockToken(srv) {
+        return new Promise(resolve => {
+          let settled = false;
+          const finish = value => {
+            if (settled) return;
+            settled = true;
+            $id('app-modal').classList.add('hidden');
+            resolve(value);
+          };
+          Modal.open({
+            title: `Desbloquear token MCP: ${srv.name}`,
+            bodyHtml: '<label class="block text-[#bbbbbb] mb-1">Clave maestra:</label><input id="mcp-unlock-pass" type="password" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white" />',
+            confirmText: 'Conectar',
+            onConfirm: () => {
+              const password = $id('mcp-unlock-pass').value;
+              if (!password) {
+                Utils.toast('Ingresa la clave maestra.', 'warn');
+                return false;
+              }
+              ApiKeyVault.decryptText(srv.tokenEncrypted, password)
+                .then(finish)
+                .catch(() => Utils.toast('Clave maestra incorrecta.', 'error'));
+              return false;
+            }
+          });
+          $id('modal-close-btn').onclick = () => finish(null);
+          $id('modal-cancel-btn').onclick = () => finish(null);
+        });
       },
       render() {
         const box = $id('mcp-list');
