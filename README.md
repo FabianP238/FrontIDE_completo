@@ -63,3 +63,12 @@ El botón **GitHub** (cabecera) abre un asistente para:
 
 Las acciones se ejecutan en el **Terminal**, así que conéctalo primero al puente local.
 
+## Responsive (escritorio)
+
+El layout está pensado para **1024px o más**. Por debajo de 1024px:
+
+- El **panel lateral** se convierte en un *drawer* superpuesto: se abre al pulsar un icono de la barra de actividades y se cierra al pulsar el fondo oscurecido o el mismo icono activo.
+- **Vista Previa + Consola** se apilan debajo del editor.
+- La **cabecera** permite desplazamiento horizontal y oculta textos secundarios.
+- El botón **panel-left** de la cabecera muestra/oculta el panel lateral (en escritorio) o abre/cierra el drawer (en compacto).
+

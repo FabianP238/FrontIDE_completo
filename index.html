@@ -92,6 +92,62 @@
 
     /* Selección de texto permitida en inputs y consola */
     input, textarea, select, pre, code, .selectable { user-select: text; }
+
+    #sidebar-backdrop { display: none; }
+
+    /* Responsive: escritorio compacto (<1024px) */
+    @media (max-width: 1023px) {
+      header { overflow-x: auto; overflow-y: hidden; }
+      header > div { flex-shrink: 0; }
+      #btn-format-code span,
+      #btn-save-now span,
+      #btn-stop-server span,
+      #db-status-badge { display: none; }
+
+      #sidebar-container {
+        position: fixed;
+        top: 2.5rem;
+        bottom: 0;
+        left: 3rem;
+        width: min(85vw, 320px);
+        min-width: 0;
+        max-width: none;
+        z-index: 40;
+        box-shadow: 0 0 24px rgba(0, 0, 0, .55);
+        transform: translateX(-105%);
+        transition: transform .2s ease;
+      }
+      body.sidebar-open #sidebar-container { transform: translateX(0); }
+
+      #sidebar-backdrop {
+        display: block;
+        position: fixed;
+        top: 2.5rem;
+        left: 3rem;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, .5);
+        z-index: 35;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+      }
+      body.sidebar-open #sidebar-backdrop { opacity: 1; pointer-events: auto; }
+
+      #resizer-sidebar, #resizer-preview { display: none !important; }
+
+      #workspace-split { flex-direction: column; }
+      #editor-pane { min-width: 0; height: auto; flex: 1 1 auto; }
+      #right-pane {
+        width: 100%;
+        min-width: 0;
+        height: 45%;
+        flex-shrink: 0;
+        border-top: 1px solid var(--border-color);
+      }
+      #term-pane { max-height: 40vh; }
+      #console-pane { max-height: 35vh; }
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden">
@@ -103,6 +159,10 @@
         <img id="brand-favicon" src="favicon.ico" alt="FrontIDE" class="w-5 h-5 rounded" />
         <span>FrontIDE</span>
         <span class="text-[11px] font-normal px-1.5 py-0.5 rounded bg-[#3c3c3c] text-[#cccccc]">HTML·CSS·JS</span>
+      </button>
+
+      <button id="btn-toggle-sidebar" title="Mostrar/ocultar panel lateral" class="flex items-center gap-1 px-2 py-1 rounded bg-[#3c3c3c] hover:bg-[#4a4a4a] text-xs text-white transition">
+        <i data-lucide="panel-left" class="w-3.5 h-3.5"></i>
       </button>
 
       <div class="h-4 w-[1px] bg-[#3e3e42]"></div>
@@ -185,7 +245,7 @@
   <div class="flex flex-1 min-h-0 w-full overflow-hidden">
 
     <!-- ACTIVITY BAR (IZQUIERDA EXTREMA) -->
-    <aside class="w-12 bg-[#333333] border-r border-[#3e3e42] flex flex-col items-center py-2 gap-1 shrink-0 overflow-y-auto">
+    <aside class="w-12 min-h-0 bg-[#333333] border-r border-[#3e3e42] flex flex-col items-center py-2 gap-1 shrink-0 overflow-y-auto">
       <button data-panel="explorer" class="activity-btn active w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Explorador de Archivos">
         <i data-lucide="files" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Archivos</span>
@@ -233,7 +293,7 @@
     </aside>
 
     <!-- SIDEBAR PANEL (REDIMENSIONABLE) -->
-    <aside id="sidebar-container" class="w-72 min-w-[200px] max-w-[520px] bg-[#252526] border-r border-[#3e3e42] flex flex-col shrink-0 overflow-hidden">
+    <aside id="sidebar-container" class="w-72 min-h-0 min-w-[200px] max-w-[520px] bg-[#252526] border-r border-[#3e3e42] flex flex-col shrink-0 overflow-hidden">
 
       <!-- VISTA 1: EXPLORADOR DE ARCHIVOS -->
       <div id="panel-explorer" class="sidebar-view flex flex-col h-full">
@@ -420,6 +480,9 @@
       </div>
 
     </aside>
+
+    <!-- FONDO DEL DRAWER LATERAL (SOLO <1024px) -->
+    <div id="sidebar-backdrop"></div>
 
     <!-- RESIZER SIDEBAR <-> EDITOR -->
     <div id="resizer-sidebar" class="resizer-x"></div>
@@ -2748,14 +2811,50 @@ console.log('Aplicación inicializada correctamente');`
             if (typeof ExtensionsManager !== 'undefined' && ExtensionsManager.enabled.has('zen-mode')) {
               ExtensionsManager.toggle('zen-mode');
             }
+            const wasActive = btn.classList.contains('active');
             document.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
             const target = btn.dataset.panel;
             document.querySelectorAll('.sidebar-view').forEach(v => v.classList.add('hidden'));
             document.getElementById(`panel-${target}`).classList.remove('hidden');
+
+            if (this.isCompact()) {
+              if (wasActive && document.body.classList.contains('sidebar-open')) {
+                this.closeSidebar();
+              } else {
+                this.openSidebar();
+              }
+            } else {
+              const sidebar = document.getElementById('sidebar-container');
+              if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                const r = document.getElementById('resizer-sidebar');
+                if (r) r.classList.remove('hidden');
+              }
+            }
           });
         });
+
+        // Drawer lateral en pantallas compactas (<1024px)
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (backdrop) backdrop.addEventListener('click', () => this.closeSidebar());
+        const mq = window.matchMedia('(max-width: 1023px)');
+        const onBreakpoint = () => {
+          if (!mq.matches) {
+            this.closeSidebar();
+          } else {
+            const sidebar = document.getElementById('sidebar-container');
+            if (sidebar) sidebar.classList.remove('hidden');
+            const r = document.getElementById('resizer-sidebar');
+            if (r) r.classList.remove('hidden');
+          }
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
+        else if (mq.addListener) mq.addListener(onBreakpoint);
+
+        const btnToggleSidebar = document.getElementById('btn-toggle-sidebar');
+        if (btnToggleSidebar) btnToggleSidebar.addEventListener('click', () => this.toggleSidebar());
 
         // Split Pane 1: Sidebar <-> Workspace
         this.bindHorizontalResizer(
@@ -2821,6 +2920,33 @@ console.log('Aplicación inicializada correctamente');`
             pane.classList.add('min-h-[110px]');
           }
         });
+      },
+
+      isCompact() {
+        return window.matchMedia('(max-width: 1023px)').matches;
+      },
+
+      openSidebar() {
+        if (this.isCompact()) document.body.classList.add('sidebar-open');
+      },
+
+      closeSidebar() {
+        document.body.classList.remove('sidebar-open');
+      },
+
+      toggleSidebar() {
+        if (this.isCompact()) {
+          document.body.classList.toggle('sidebar-open');
+          return;
+        }
+        const sidebar = document.getElementById('sidebar-container');
+        const resizer = document.getElementById('resizer-sidebar');
+        const hidden = sidebar.classList.toggle('hidden');
+        if (resizer) resizer.classList.toggle('hidden', hidden);
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+          try { monaco.editor.getEditors().forEach(e => e.layout()); } catch (e) {}
+        }, 60);
       },
 
       bindHorizontalResizer(resizer, targetEl, minW, maxW, side) {
