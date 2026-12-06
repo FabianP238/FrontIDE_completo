@@ -2108,13 +2108,15 @@ console.log('Aplicación inicializada correctamente');`
             });
             window.addEventListener('message', (e) => {
               const request = e.data;
-              if (!request || request.source !== 'frontide-console-eval' || !Number.isSafeInteger(request.id) || typeof request.expression !== 'string') return;
+              if (e.source !== window.parent || !request || request.source !== 'frontide-console-eval' ||
+                  !Number.isSafeInteger(request.id) || typeof request.expression !== 'string' ||
+                  new TextEncoder().encode(request.expression).byteLength > 8192) return;
               try {
                 const result = (0, eval)(request.expression);
                 const message = typeof result === 'object' && result !== null
                   ? JSON.stringify(result, null, 2)
                   : String(result);
-                window.parent.postMessage({ source: 'frontide-console-result', id: request.id, message }, '*');
+                window.parent.postMessage({ source: 'frontide-console-result', id: request.id, message: message.slice(0, 8192) }, '*');
               } catch (error) {
                 window.parent.postMessage({ source: 'frontide-console-result', id: request.id, error: String(error) }, '*');
               }
@@ -2144,19 +2146,28 @@ console.log('Aplicación inicializada correctamente');`
 
       init() {
         window.addEventListener('message', (e) => {
-          if (e.data && e.data.source === 'frontide-console') {
-            if (e.data.level === 'clear') {
+          const iframe = document.getElementById('preview-iframe');
+          const data = e.data;
+          if (e.source !== iframe.contentWindow || !data || typeof data !== 'object') return;
+          const isBoundedString = value => typeof value === 'string' && new TextEncoder().encode(value).byteLength <= 16384;
+          const hasKeys = (value, keys) => Object.keys(value).sort().join(',') === keys.slice().sort().join(',');
+          if (data.source === 'frontide-console') {
+            if (data.level === 'clear' && hasKeys(data, ['source', 'level'])) {
               this.clear();
-            } else {
-              this.addLog(e.data.level, e.data.message);
+            } else if (hasKeys(data, ['source', 'level', 'message']) &&
+                ['log', 'warn', 'error', 'info'].includes(data.level) && isBoundedString(data.message)) {
+              this.addLog(data.level, data.message);
             }
-          } else if (e.data && e.data.source === 'frontide-console-result') {
-            const pending = this.pendingEvals.get(e.data.id);
+          } else if (data.source === 'frontide-console-result' &&
+              Number.isSafeInteger(data.id) &&
+              ((hasKeys(data, ['source', 'id', 'message']) && isBoundedString(data.message)) ||
+               (hasKeys(data, ['source', 'id', 'error']) && isBoundedString(data.error)))) {
+            const pending = this.pendingEvals.get(data.id);
             if (!pending) return;
             clearTimeout(pending.timeout);
-            this.pendingEvals.delete(e.data.id);
-            if (e.data.error) this.addLog('error', e.data.error);
-            else this.addLog('log', `← ${e.data.message}`);
+            this.pendingEvals.delete(data.id);
+            if (data.error !== undefined) this.addLog('error', data.error);
+            else this.addLog('log', `← ${data.message}`);
           }
         });
 
