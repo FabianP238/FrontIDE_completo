@@ -61,7 +61,11 @@ function blockedWorkspacePath(fullPath) {
 }
 
 const staticFiles = new Set([
-  'index.html', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'manifest.json', 'sw.js', 'css/tailwind.css'
+  'index.html', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'manifest.json', 'sw.js',
+  'css/styles.css', 'css/tailwind.css', 'js/app.js',
+  'js/modules/filesystem.js', 'js/modules/storage.js', 'js/modules/liveserver.js',
+  'js/modules/console.js', 'js/modules/terminal.js', 'js/modules/vault.js',
+  'js/modules/mcp.js', 'js/modules/ui.js'
 ]);
 
 const server = http.createServer((req, res) => {
