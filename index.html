@@ -4360,6 +4360,10 @@ end`],
               <label class="block text-[#bbbbbb] mb-1">Ingresa tu clave maestra:</label>
               <input id="ak-unlock-pass" type="password" placeholder="Clave maestra" class="w-full px-2.5 py-1.5 rounded bg-[#3c3c3c] border border-[#555] text-white" />
             </div>
+            <label class="flex items-start gap-2 text-[11px] text-amber-200">
+              <input id="ak-copy-command" type="checkbox" class="mt-0.5" />
+              <span>Copiar el comando en vez de enviarlo al terminal. El comando contiene la clave; si lo ejecutas, podría quedar en el historial.</span>
+            </label>
           `,
           confirmText: 'Enviar al terminal / Copiar',
           onConfirm: async () => {
@@ -4372,13 +4376,22 @@ end`],
               Utils.toast('Clave maestra incorrecta', 'error');
               return false;
             }
+            if (!/^[A-Z_][A-Z0-9_]*$/.test(item.envName)) {
+              Utils.toast('Nombre de variable de entorno inválido; no se ejecutó ningún comando.', 'error');
+              return false;
+            }
+            if (/[\r\n\u0000]/.test(secret)) {
+              Utils.toast('La clave contiene saltos de línea o caracteres no compatibles; no se ejecutó ningún comando.', 'error');
+              return false;
+            }
             const os = ($id('agent-os') && $id('agent-os').value) || 'win';
-            const cmd = os === 'win' ? `$env:${item.envName}="${secret}"` : `export ${item.envName}="${secret}"`;
-            if (Term.connected()) {
-              Term.run(cmd);
-              Utils.toast(`${item.envName} cargada en la terminal`, 'success');
+            const quotedSecret = Utils.shellQuote(secret, os);
+            const cmd = os === 'win' ? `$env:${item.envName}=${quotedSecret}` : `export ${item.envName}=${quotedSecret}`;
+            if ($id('ak-copy-command').checked || !Term.connected()) {
+              Utils.copyToClipboard(cmd, `Comando seguro para ${item.envName} copiado`);
             } else {
-              Utils.copyToClipboard(cmd, `Comando para ${item.envName} copiado al portapapeles`);
+              Term.run(cmd);
+              Utils.toast(`${item.envName} cargada. Aviso: la API key podría quedar en el historial del terminal.`, 'warn');
             }
           }
         });
