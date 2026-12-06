@@ -4219,6 +4219,8 @@ end`],
     const ApiKeyVault = {
       items: [],
       storeKey: 'encrypted_api_keys',
+      cryptoVersion: 2,
+      pbkdf2Iterations: 600000,
       async init() {
         const allMeta = await StorageDB.getAll('meta');
         const found = allMeta.find(m => m.key === this.storeKey);
@@ -4237,11 +4239,11 @@ end`],
       fromB64(b64) {
         return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
       },
-      async deriveKey(password, salt) {
+      async deriveKey(password, salt, iterations = this.pbkdf2Iterations) {
         const enc = new TextEncoder();
         const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
         return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+          { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
           base,
           { name: 'AES-GCM', length: 256 },
           false,
@@ -4253,10 +4255,22 @@ end`],
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const key = await this.deriveKey(password, salt);
         const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
-        return { salt: this.toB64(salt), iv: this.toB64(iv), data: this.toB64(cipher) };
+        return {
+          version: this.cryptoVersion,
+          iterations: this.pbkdf2Iterations,
+          salt: this.toB64(salt),
+          iv: this.toB64(iv),
+          data: this.toB64(cipher)
+        };
       },
       async decryptText(payload, password) {
-        const key = await this.deriveKey(password, this.fromB64(payload.salt));
+        const version = payload.version === undefined ? 1 : payload.version;
+        const iterations = version === 1 ? (payload.iterations || 100000) : payload.iterations;
+        if ((version !== 1 && version !== this.cryptoVersion) ||
+            !Number.isSafeInteger(iterations) || iterations < 100000 || iterations > 1000000) {
+          throw new Error('Unsupported or invalid encrypted payload version');
+        }
+        const key = await this.deriveKey(password, this.fromB64(payload.salt), iterations);
         const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: this.fromB64(payload.iv) }, key, this.fromB64(payload.data));
         return new TextDecoder().decode(plain);
       },
