@@ -838,7 +838,7 @@ console.log('Aplicación inicializada correctamente');`
             };
 
             row.innerHTML = `
-              <div class="flex items-center gap-1.5 truncate">
+              <div class="flex min-w-0 items-center gap-1.5 truncate">
                 <i data-lucide="${icon}" class="w-3.5 h-3.5 ${color} shrink-0"></i>
                 <span class="truncate">${Utils.escapeHtml(file.name)}</span>
               </div>
@@ -849,10 +849,10 @@ console.log('Aplicación inicializada correctamente');`
                 <button class="act-rename-file p-0.5 hover:bg-[#454545] rounded" title="Renombrar">
                   <i data-lucide="pencil" class="w-3 h-3"></i>
                 </button>
-                <button class="act-del-file p-0.5 hover:bg-rose-900 rounded text-rose-400" title="Eliminar">
-                  <i data-lucide="trash-2" class="w-3 h-3"></i>
-                </button>
               </div>
+              <button class="act-del-file ml-1 p-0.5 hover:bg-rose-900 rounded text-rose-400 shrink-0" title="Eliminar archivo">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
             `;
 
             row.addEventListener('click', (e) => {
@@ -3686,16 +3686,16 @@ end`],
           card.className = 'p-2.5 rounded bg-[#1e1e1e] border border-[#3e3e42] space-y-2';
           card.innerHTML = `
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="text-xs font-semibold text-white">${Utils.escapeHtml(s.name)}</h4>
-                ${s.description ? `<p class="text-[11px] text-[#aaaaaa] mt-0.5">${Utils.escapeHtml(s.description)}</p>` : ''}
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-semibold text-white break-words">${Utils.escapeHtml(s.name)}</h4>
+                ${s.description ? `<p class="text-[11px] text-[#aaaaaa] mt-0.5 break-words">${Utils.escapeHtml(s.description)}</p>` : ''}
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button class="sk-edit p-1 hover:bg-[#3c3c3c] rounded text-[#cccccc]" title="Editar"><i data-lucide="pencil" class="w-3 h-3"></i></button>
                 <button class="sk-del p-1 hover:bg-rose-900 rounded text-rose-400" title="Eliminar"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
               </div>
             </div>
-            <pre class="text-[11px] text-[#aaaaaa] line-clamp-3 font-mono bg-[#252526] p-1.5 rounded border border-[#333] whitespace-pre-wrap">${Utils.escapeHtml(s.content)}</pre>
+            <pre class="w-full max-w-full overflow-hidden text-[11px] text-[#aaaaaa] line-clamp-3 font-mono bg-[#252526] p-1.5 rounded border border-[#333] whitespace-pre-wrap break-words">${Utils.escapeHtml(s.content)}</pre>
             <div class="flex gap-1">
               <button class="sk-save flex-1 py-1 rounded bg-[#007acc] hover:bg-[#0062a3] text-white text-[11px] font-medium">Guardar en código</button>
               <button class="sk-ollama px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white text-[11px]" title="Enviar a Ollama en la terminal">Ollama</button>
