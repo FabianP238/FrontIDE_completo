@@ -102,6 +102,10 @@ También permite **crear archivos de ejemplo** en el proyecto (ej. `db/schema.sq
 
 El panel **Backend** (barra de actividades) incluye guías de **Express, NestJS, FastAPI, Django, Flask, Laravel, Spring Boot, ASP.NET Core, Go (Gin) y Ruby on Rails**. Para cada uno muestra cómo instalarlo según tu sistema operativo, cómo crearlo/ejecutarlo y cómo conectarlo a tu proyecto (endpoints, CORS y `fetch` desde el frontend). Los comandos se pueden **Copiar** o **Ejecutar en terminal** (requiere el puente conectado).
 
+## Frameworks de Diseño
+
+El panel **Diseño** incluye guías para **Tailwind CSS, Bootstrap, Bulma, daisyUI, Pico CSS y Foundation**. Permite consultar su documentación oficial, copiar comandos de instalación y enlaces CDN, y crear una página HTML de ejemplo dentro de `ejemplos/`.
+
 ## Conectar con GitHub
 
 El botón **GitHub** (cabecera) abre un asistente para:

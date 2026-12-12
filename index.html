@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FrontIDE — Editor Frontend + Terminal + Agentes IA</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; font-src 'self' data: https://cdnjs.cloudflare.com; connect-src 'self' https: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; manifest-src 'self'; form-action 'self' https:" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; font-src 'self' data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' https: blob:; worker-src 'self' blob: https://cdnjs.cloudflare.com; manifest-src 'self'; form-action 'self' https:" />
   <meta name="theme-color" content="#1e1e1e" />
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -138,6 +138,10 @@
       <button data-panel="backend" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Frameworks de Backend">
         <i data-lucide="server" class="w-5 h-5"></i>
         <span class="text-[9px] mt-0.5">Backend</span>
+      </button>
+      <button data-panel="design" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Frameworks de Diseño">
+        <i data-lucide="palette" class="w-5 h-5"></i>
+        <span class="text-[9px] mt-0.5">Diseño</span>
       </button>
       <button data-panel="database" class="activity-btn w-12 h-11 flex flex-col items-center justify-center text-[#858585] hover:text-white transition" title="Bases de datos">
         <i data-lucide="database" class="w-5 h-5"></i>
@@ -282,6 +286,18 @@
           <p class="text-[10px] text-[#858585] leading-relaxed">Elige un framework para ver cómo instalarlo, ejecutarlo y conectarlo a tu proyecto.</p>
         </div>
         <div id="backend-body" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+
+      <!-- VISTA: FRAMEWORKS DE DISEÑO -->
+      <div id="panel-design" class="sidebar-view hidden flex flex-col h-full">
+        <div class="h-9 px-3 border-b border-[#3e3e42] flex items-center shrink-0">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] flex items-center gap-1"><i data-lucide="palette" class="w-3.5 h-3.5 text-pink-400"></i> Frameworks de Diseño</span>
+        </div>
+        <div class="p-2 border-b border-[#3e3e42] bg-[#202021] space-y-1.5 shrink-0 text-[11px]">
+          <select id="design-which" class="w-full px-1.5 py-1 rounded bg-[#3c3c3c] border border-[#454545] text-white"></select>
+          <p class="text-[10px] text-[#858585] leading-relaxed">Elige una biblioteca visual para instalarla, copiar su enlace o crear una página de ejemplo.</p>
+        </div>
+        <div id="design-body" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
       </div>
 
       <!-- VISTA: BASES DE DATOS -->

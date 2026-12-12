@@ -2943,6 +2943,223 @@ end`],
     };
 
     // ----------------------------------------------------------------------------
+    // FRAMEWORKS DE DISEÑO (CSS Y COMPONENTES PARA EL FRONTEND)
+    // ----------------------------------------------------------------------------
+    const DESIGN_FRAMEWORKS = {
+      tailwind: {
+        name: 'Tailwind CSS',
+        type: 'Utility-first CSS',
+        docs: 'https://tailwindcss.com/docs',
+        desc: 'Construye interfaces con clases pequeñas y componibles directamente en el HTML.',
+        cdn: '<script src="https://cdn.tailwindcss.com"></script>',
+        install: [['Proyecto con npm', 'npm install -D tailwindcss'], ['Crear configuración', 'npx tailwindcss init']],
+        use: ['Agregar un enlace CDN en una página HTML', 'https://cdn.tailwindcss.com'],
+        example: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Tailwind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
+  <main class="max-w-md w-full rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-xl">
+    <span class="text-sm text-sky-400">FrontIDE + Tailwind</span>
+    <h1 class="mt-2 text-3xl font-bold">Diseño listo para adaptar</h1>
+    <p class="mt-3 text-slate-300">Una tarjeta responsiva creada con clases de utilidad.</p>
+    <button class="mt-5 rounded-lg bg-sky-500 px-4 py-2 font-semibold hover:bg-sky-400">Comenzar</button>
+  </main>
+</body>
+</html>`
+      },
+      bootstrap: {
+        name: 'Bootstrap',
+        type: 'Framework CSS y componentes',
+        docs: 'https://getbootstrap.com/docs/',
+        desc: 'Sistema maduro con grid, componentes responsivos y utilidades listas para usar.',
+        cdn: '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">',
+        install: [['Instalar con npm', 'npm install bootstrap'], ['Importar los estilos', 'import "bootstrap/dist/css/bootstrap.min.css";']],
+        use: ['Agregar el CSS por CDN', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'],
+        example: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Bootstrap</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white min-vh-100 d-flex align-items-center">
+  <main class="container">
+    <div class="card border-0 shadow-lg p-4 text-dark mx-auto" style="max-width: 420px">
+      <span class="text-primary">FrontIDE + Bootstrap</span>
+      <h1 class="h2 mt-2">Componentes rápidos</h1>
+      <p class="text-secondary">Grid, tarjetas y utilidades con una integración sencilla.</p>
+      <button class="btn btn-primary">Comenzar</button>
+    </div>
+  </main>
+</body>
+</html>`
+      },
+      bulma: {
+        name: 'Bulma',
+        type: 'Framework CSS modular',
+        docs: 'https://bulma.io/documentation/',
+        desc: 'Framework CSS moderno basado en Flexbox, con una sintaxis clara y sin JavaScript.',
+        cdn: '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">',
+        install: [['Instalar con npm', 'npm install bulma']],
+        use: ['Agregar el CSS por CDN', 'https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css'],
+        example: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Bulma</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.2/css/bulma.min.css">
+</head>
+<body>
+  <section class="hero is-fullheight is-dark">
+    <div class="hero-body">
+      <div class="box" style="max-width: 420px">
+        <p class="has-text-primary">FrontIDE + Bulma</p>
+        <h1 class="title mt-2">Un diseño limpio</h1>
+        <p class="subtitle">Flexbox, componentes y clases semánticas.</p>
+        <button class="button is-primary">Comenzar</button>
+      </div>
+    </div>
+  </section>
+</body>
+</html>`
+      },
+      daisy: {
+        name: 'daisyUI',
+        type: 'Componentes para Tailwind',
+        docs: 'https://daisyui.com/docs/',
+        desc: 'Añade componentes visuales a Tailwind CSS con temas personalizables.',
+        cdn: '<link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet">',
+        install: [['Instalar con npm', 'npm install -D daisyui'], ['Añadir al plugin', 'plugins: [require("daisyui")]']],
+        use: ['Usar junto con Tailwind', 'class="btn btn-primary"'],
+        example: `<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo daisyUI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet">
+</head>
+<body class="min-h-screen grid place-items-center bg-base-200 p-6">
+  <article class="card w-full max-w-md bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h1 class="card-title">FrontIDE + daisyUI</h1>
+      <p>Componentes listos con temas y Tailwind CSS.</p>
+      <div class="card-actions justify-end"><button class="btn btn-primary">Comenzar</button></div>
+    </div>
+  </article>
+</body>
+</html>`
+      },
+      pico: {
+        name: 'Pico CSS',
+        type: 'CSS semántico minimalista',
+        docs: 'https://picocss.com/docs',
+        desc: 'Estiliza elementos HTML semánticos sin clases obligatorias ni configuración compleja.',
+        cdn: '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">',
+        install: [['Instalar con npm', 'npm install @picocss/pico']],
+        use: ['Agregar el CSS por CDN', 'https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css'],
+        example: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Pico CSS</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+  <main class="container">
+    <article>
+      <h1>FrontIDE + Pico CSS</h1>
+      <p>Estilos elegantes para HTML semántico sin clases adicionales.</p>
+      <button>Comenzar</button>
+    </article>
+  </main>
+</body>
+</html>`
+      },
+      foundation: {
+        name: 'Foundation',
+        type: 'Framework responsive',
+        docs: 'https://get.foundation/sites/docs/',
+        desc: 'Framework responsive avanzado para aplicaciones y sitios con un amplio conjunto de componentes.',
+        cdn: '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css">',
+        install: [['Instalar con npm', 'npm install foundation-sites']],
+        use: ['Agregar el CSS por CDN', 'https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css'],
+        example: `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejemplo Foundation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/foundation-sites@6.8.1/dist/css/foundation.min.css">
+</head>
+<body class="grid-container">
+  <main class="grid-x align-center-middle" style="min-height: 100vh">
+    <article class="cell medium-6 callout secondary">
+      <span class="label primary">FrontIDE</span>
+      <h1>Foundation</h1>
+      <p>Una interfaz adaptable construida con el sistema de grid responsive.</p>
+      <button class="button primary">Comenzar</button>
+    </article>
+  </main>
+</body>
+</html>`
+      }
+    };
+
+    const DesignKit = {
+      init() {
+        const sel = $id('design-which');
+        if (!sel) return;
+        Object.entries(DESIGN_FRAMEWORKS).forEach(([key, framework]) => {
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = framework.name;
+          sel.appendChild(option);
+        });
+        sel.addEventListener('change', () => this.render());
+        this.render();
+      },
+      render() {
+        const framework = DESIGN_FRAMEWORKS[$id('design-which').value];
+        const box = $id('design-body');
+        if (!framework || !box) return;
+        box.innerHTML = '';
+        const heading = (text) => {
+          const el = document.createElement('div');
+          el.className = 'text-[11px] font-semibold uppercase tracking-wider text-[#bbbbbb] pt-1';
+          el.textContent = text;
+          box.appendChild(el);
+        };
+        const info = document.createElement('div');
+        info.className = 'text-[11px] text-[#aaaaaa] leading-relaxed';
+        info.innerHTML = `<span class="text-[10px] text-pink-400">${Utils.escapeHtml(framework.type)}</span><br>${Utils.escapeHtml(framework.desc)} <a class="text-sky-400 underline" target="_blank" rel="noopener" href="${framework.docs}">Documentación oficial</a>`;
+        box.appendChild(info);
+        heading('1. Instalar');
+        framework.install.forEach(([label, command]) => box.appendChild(AgentsKit.cmdRow(label, command)));
+        heading('2. Integrar');
+        framework.use.forEach(([label, code]) => box.appendChild(BackendKit.codeRow(label, code)));
+        heading('3. Página de ejemplo');
+        const example = document.createElement('div');
+        example.className = 'rounded bg-[#1e1e1e] border border-[#3e3e42] p-2 space-y-1.5';
+        example.innerHTML = `<div class="text-[10px] text-pink-400">Crear archivo HTML con el diseño aplicado</div><code class="block text-[11px] font-mono bg-[#252526] p-1.5 rounded border border-[#333] break-all selectable">ejemplos/${Utils.escapeHtml($id('design-which').value)}.html</code><button class="w-full py-1.5 rounded bg-pink-700 hover:bg-pink-600 text-white text-[11px] font-medium">Crear en el proyecto</button>`;
+        example.querySelector('button').onclick = () => {
+          const path = `ejemplos/${$id('design-which').value}.html`;
+          FileSystemManager.createFile(path, framework.example);
+        };
+        box.appendChild(example);
+      }
+    };
+
+    // ----------------------------------------------------------------------------
     // CONECTAR CON GITHUB (LOGIN + REPOSITORIO + PUSH)
     // ----------------------------------------------------------------------------
     const GitHubKit = {
@@ -4699,6 +4916,7 @@ end`],
         await SkillsLibrary.init();
         await AgentsKit.init();
         BackendKit.init();
+        DesignKit.init();
         DatabaseKit.init();
         await ApiKeyVault.init();
         await McpConnector.init();
