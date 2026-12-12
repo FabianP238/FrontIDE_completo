@@ -167,6 +167,11 @@ const wss = new WebSocketServer({
   }
 });
 
+wss.on('error', (err) => {
+  if (!server.listening && err.code === 'EADDRINUSE') return;
+  console.error('Error del servidor WebSocket: ' + err.message);
+});
+
 function shellName() {
   return process.platform === 'win32' ? 'powershell.exe' : (process.env.SHELL || 'bash');
 }

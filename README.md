@@ -78,7 +78,7 @@ Nota: el navegador no puede abrir un terminal ni instalar programas por sí solo
 
 Al abrir FrontIDE aparece una tarjeta de bienvenida:
 
-1. Aceptar los **Términos de uso**.
+1. Revisar y aceptar los **Términos de uso y la licencia propietaria**. La licencia también está en [`LICENSE`](./LICENSE); los componentes de terceros tienen sus propias licencias.
 2. **Instalar la app** (PWA), abrirla con `Iniciar-FrontIDE.bat` en `http://127.0.0.1` o elegir la **versión web**. Para continuar en web, confirma que entiendes y asumes los riesgos relativos a tus datos, credenciales, navegador, red y dispositivo.
 3. **Permitir el terminal** (se guarda en el navegador).
 
@@ -119,7 +119,7 @@ Las acciones se ejecutan en el **Terminal**, así que conéctalo primero al puen
 
 El panel **Ayuda** (barra de actividades) permite enviar un **error, sugerencia u opinión** por correo (`mailto:`): eliges el tipo, dejas tu correo (opcional) y pulsas **Enviar por correo**. El destino se configura en la constante `FEEDBACK_EMAIL` de `index.html`.
 
-Incluye accesos rápidos a **Instalar app** y **Ver términos de uso**. En la tarjeta de bienvenida, el botón **Instalar app** ahora se muestra siempre que la app no esté abierta en modo aplicación (aunque estés en localhost).
+Incluye accesos rápidos a **Instalar app** y **Ver términos y licencia**. La licencia propietaria de [`LICENSE`](./LICENSE) es una plantilla inicial: confirma quién posee los derechos y revisa sus condiciones con asesoría legal antes de vender o distribuir el proyecto. En la tarjeta de bienvenida, el botón **Instalar app** ahora se muestra siempre que la app no esté abierta en modo aplicación (aunque estés en localhost).
 
 ## Responsive (escritorio)
 

@@ -4766,14 +4766,15 @@ end`],
         return true;
       }
     };
-    const TERMS_VERSION = '1';
+    const TERMS_VERSION = '2';
     const TERMS_HTML = [
       '<p><strong>1.</strong> FrontIDE es una herramienta de desarrollo que se ejecuta en tu navegador. Tus archivos y claves se guardan localmente en tu equipo (IndexedDB / localStorage).</p>',
       '<p><strong>2.</strong> Eres responsable del contenido que crees y de las credenciales / API keys que introduzcas. No compartas tus claves.</p>',
       '<p><strong>3.</strong> El software se ofrece "tal cual", sin garantías. El autor no se hace responsable de pérdidas de datos o daños derivados de su uso.</p>',
       '<p><strong>4.</strong> El uso de agentes de IA, terminal y conexiones MCP es bajo tu responsabilidad; revisa los comandos antes de ejecutarlos.</p>',
       '<p><strong>5.</strong> Puedes enviar errores u opiniones desde esta tarjeta; se abrirá tu cliente de correo.</p>',
-      '<p><strong>6.</strong> Al aceptar, confirmas que entiendes y aceptas estos términos.</p>'
+      '<p><strong>6. Licencia propietaria.</strong> FrontIDE y sus materiales originales están reservados a su titular. Sin autorización escrita, no se permite copiarlos, modificarlos, redistribuirlos, sublicenciarlos ni comercializarlos. Comprar o recibir una copia no transfiere esos derechos; los derechos de uso para compradores deben constar en un acuerdo de licencia escrito independiente. Los componentes de terceros conservan sus propias licencias. Consulta el archivo LICENSE para el texto completo.</p>',
+      '<p><strong>7.</strong> Al aceptar, confirmas que entiendes y aceptas estos términos.</p>'
     ].join('');
 
     const WelcomeGate = {

@@ -15,6 +15,15 @@ async function getFreePort() {
   });
 }
 
+async function occupyFreePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  return { port: server.address().port, server };
+}
+
 function request(port, requestPath, host) {
   return new Promise((resolve, reject) => {
     const req = http.request({
@@ -33,6 +42,31 @@ function request(port, requestPath, host) {
 }
 
 describe('FrontIDE bridge HTTP security', () => {
+  it('tries another port when the configured one is already in use', async () => {
+    const occupied = await occupyFreePort();
+    const child = spawn(process.execPath, ['bridge/frontide-bridge.js', '.'], {
+      cwd: path.resolve('.'),
+      env: { ...process.env, PORT: String(occupied.port), FRONTIDE_TOKEN: 'bridge-test-token', FRONTIDE_NO_OPEN: '1' },
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    let output = '';
+    child.stdout.on('data', chunk => { output += chunk; });
+    child.stderr.on('data', chunk => { output += chunk; });
+    try {
+      let port;
+      for (let i = 0; i < 30 && !port; i++) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        port = Number(output.match(/FrontIDE listo:\s+http:\/\/127\.0\.0\.1:(\d+)/)?.[1]) || undefined;
+      }
+      expect(port).toBeGreaterThan(occupied.port);
+      expect(await request(port, '/health', `127.0.0.1:${port}`)).toBe(200);
+      expect(output).toContain(`Puerto ${occupied.port} ocupado`);
+    } finally {
+      child.kill();
+      await new Promise(resolve => occupied.server.close(resolve));
+    }
+  }, 15000);
+
   it('rejects invalid Host and serves 404 for blocked paths', async () => {
     const port = await getFreePort();
     const child = spawn(process.execPath, ['bridge/frontide-bridge.js', '.'], {
